@@ -1,0 +1,14 @@
+org/posts/2026-11-28-register-new-opencv-videocapture-backend.org
+  h_76dde7977e1f21 1-167
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.30.1",
+  "base_commit_sha": "78b696beb24613c83e1f6684d3e5222d040dbc81",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
