@@ -1,0 +1,14 @@
+org/css/style.css
+  h_76dde7977e1f21 55,80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.30.1",
+  "base_commit_sha": "b623dd09e00f8cef9a0c5e22744abe8d9f5de319",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
