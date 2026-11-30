@@ -1,0 +1,49 @@
+#+TITLE: 获取 tar 文件中的顶层目录
+#+AUTHOR: Chuck
+#+DESCRIPTION: 解压前可以获取 tar 文件中的所有顶层目录名称
+#+FILETAGS: :Linux:
+#+DATE: <2026-11-30 Mon 09:30>
+
+想获取 tar 文件中的所有顶层目录名称，可以解压后通过 ls 命令查看后，再删除已解压的目录，也有不解压查询的方法。
+
+#+begin_src bash
+  tar -tf file.tar.xz | awk -F/ '{print $1}' | sort -u
+#+end_src
+
+1. =tar -tf file.tar.xz=
+   - =-t= ：列出（list）压缩包内容，不实际解压
+   - =-f= ：指定文件名
+   - 输出包内所有文件的路径，例如：
+     #+begin_src
+       myproject/
+       myproject/src/main
+       myproject/src/main.c
+       myproject/README
+     #+end_src
+
+2. =awk -F/ '{print $1}'=
+   - =-F/= ：指定 =/= 作为字段分隔符
+   - ={print $1}= ：打印第一个字段，即路径中 =/= 之前的部分
+   - 上面例子输出：
+     #+begin_src
+       myproject
+       myproject
+       myproject
+       myproject
+     #+end_src
+
+3. =sort -u=
+   - =sort= ：排序
+   - =-u= ：去重（unique）
+   - 最终输出：
+     #+begin_src
+       myproject
+     #+end_src
+
+
+列出压缩包所有文件路径 → 提取每条路径的第一层目录名 → 去重，得到顶层目录。如果包内有多个顶层目录，会全部列出。
+
+一般不使用 =tar -tf file.tar.xz | head -1 | cut -d/ -f1= ，这条命令虽然很快，找到第一条就停止读取，不扫描整个包，但是如果包内第一个条目是零散文件，命令就会出错。
+
+
+
