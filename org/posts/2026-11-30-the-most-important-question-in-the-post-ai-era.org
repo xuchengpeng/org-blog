@@ -1,0 +1,8 @@
+#+TITLE: 后 AI 时代最重要的问题
+#+AUTHOR: Chuck
+#+DESCRIPTION: 当人工智能（AI）在生产端大规模取代人类劳动后，整个社会应该如何看待人的价值？
+#+FILETAGS: :Life:
+#+DATE: <2026-11-30 Mon 16:22>
+
+读了冯骥大佬的文章: [[https://mp.weixin.qq.com/s/Cx4glqRTxpIbUv6MiAA-9w][后 AI 时代最重要的问题]]，观点挺能引起人的思考，我自己作为刚好活在这个时代的程序员，感觉压力还是挺大的啊！
+
