@@ -1,0 +1,19 @@
+org/posts/2024-12-12-mdict-dictionaries.org
+  s_ed63ab08e89e7e::t_46ca41c4f726cc 8-10,12-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.30.1",
+  "base_commit_sha": "de2121d2f4d9a466448ecb634d88f934d6b3eaea",
+  "prompts": {},
+  "sessions": {
+    "s_ed63ab08e89e7e": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e50124b94ffe3N1fldjJuY1CYl",
+        "model": "unknown"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
