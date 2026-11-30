@@ -1,0 +1,7 @@
+#+TITLE: Emacs 31.2 RC1 is available
+#+AUTHOR: Chuck
+#+DESCRIPTION: Hopefully only release candidate for Emacs 31.2
+#+FILETAGS: :Emacs:
+#+DATE: <2026-11-30 Mon 09:52>
+
+[[https://lists.gnu.org/archive/html/emacs-devel/2026-11/msg00758.html][Emacs 31.2 RC1]] is available now, and the developers plan to release Emacs 31.2 in a week. Thanks for your work.
