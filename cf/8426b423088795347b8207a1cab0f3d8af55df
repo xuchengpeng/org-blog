@@ -1,0 +1,29 @@
+org/posts/2024-01-23-aspell-personal-dictionaries.org
+  s_ed63ab08e89e7e::t_099d8235c99e10 4
+org/posts/2024-12-12-mdict-dictionaries.org
+  s_ed63ab08e89e7e::t_b4d5b42c23f28d 4
+org/posts/2025-03-19-take-notes-in-emacs.org
+  s_ed63ab08e89e7e::t_b1f9119e4d36d5 4
+org/posts/2026-02-26-kde-enable-plasma-login-manager.org
+  s_ed63ab08e89e7e::t_9930da8385d3cd 4
+org/posts/2026-03-17-plasma-login-manager-fingerprint-login.org
+  s_ed63ab08e89e7e::t_b4166a229d52ca 4
+org/posts/2026-03-26-use-ffmpeg-to-crop-video.org
+  s_ed63ab08e89e7e::t_d75f9431fbd230 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.30.1",
+  "base_commit_sha": "cf8426b423088795347b8207a1cab0f3d8af55df",
+  "prompts": {},
+  "sessions": {
+    "s_ed63ab08e89e7e": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e50124b94ffe3N1fldjJuY1CYl",
+        "model": "unknown"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
