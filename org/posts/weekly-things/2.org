@@ -12,16 +12,6 @@
 - Tab 和 Space转换 ::
   在 Emacs 中使用 ~tabify~ 和 ~untabify~ 来进行 Tab 和 Space 之间的转换。直接运行 ~whitespace-cleanup~ 也可以将所有的 Tab 转换成 Space 。
 
-- Org 导出代码块 ::
-  Org 在导出代码块时，可以通过 ~:exports~ 参数来控制导出的内容。
-
-  1. ~:exports code~ 默认参数，仅导出代码块；
-  2. ~:exports results~ 仅导出代码块的执行结果；
-  3. ~:exports both~ 代码块和执行结果都导出；
-  4. ~:exports none~ 代码块和执行结果都不导出。
-
-  需要注意的是 ~org-export-use-babel~ 不能设置为 nil ，否则所有的导出参数均不生效。
-
 * Computer Vision
 
 - YUV420 图像数据分布 ::

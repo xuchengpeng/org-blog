@@ -1,0 +1,14 @@
+#+TITLE: Org 导出代码块
+#+AUTHOR: Chuck
+#+DESCRIPTION: Org 在导出代码块时可以通过参数控制导出的内容
+#+FILETAGS: :Emacs:Org:
+#+DATE: <2026-12-01 Tue 14:21>
+
+Org 在导出代码块时，可以通过 =:exports= 参数来控制导出的内容。
+
+1. =:exports code= 默认参数，仅导出代码块；
+2. =:exports results= 仅导出代码块的执行结果；
+3. =:exports both= 代码块和执行结果都导出；
+4. =:exports none= 代码块和执行结果都不导出。
+
+需要注意的是 =org-export-use-babel= 不能设置为 nil ，否则所有的导出参数均不生效。
