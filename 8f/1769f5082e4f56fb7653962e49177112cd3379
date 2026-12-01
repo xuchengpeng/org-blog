@@ -1,0 +1,14 @@
+org/posts/weekly-things/5.org
+  h_76dde7977e1f21 11,20-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.30.1",
+  "base_commit_sha": "8f1769f5082e4f56fb7653962e49177112cd3379",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
