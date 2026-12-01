@@ -1,0 +1,15 @@
+#+TITLE: tar 解压 tar.zst 失败
+#+AUTHOR: Chuck
+#+DESCRIPTION: 使用 tar 解压 tar.zst 失败的几种典型原因
+#+FILETAGS: :Software:
+#+DATE: <2026-12-01 Tue 09:36>
+
+之前在 Windows 的 git bash 命令行中解压 tar.zst 文件时，提示缺少 zstd 工具，搜索了一下了解到 [[https://github.com/meta/zstd][Zstandard]] (简称 zstd) 是 Meta 于2015 年开源的 *无损压缩算法* ，目标是在压缩率和速度之间取得平衡。
+
+除了我遇到的这种报错外，还有其他典型的报错：
+
+| 报错信息 | 原因 |
+|---------|------|
+| =zstd: command not found= | 缺少 zstd ，安装 zstd 软件即可 |
+| =tar: Unrecognized option= 或不认识 =--zstd= | tar 版本太旧，从 1.31 版本开始支持 |
+| =File format not recognized= | 文件损坏或不是 zstd 格式 |
