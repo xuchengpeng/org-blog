@@ -1,0 +1,18 @@
+#+TITLE: llama.cpp 绑定 CPU 核
+#+AUTHOR: Chuck
+#+DESCRIPTION: 混合架构 CPU 下 llama.cpp 绑定到 P 核获取最佳的性能
+#+FILETAGS: :LLM:
+#+DATE: <2026-12-03 Thu 15:47>
+
+混合架构 CPU （Intel 12th Gen+）下，llama.cpp 只要有一个线程被调到 E核，所有 P核线程都要等它，性能被最慢者拖垮，因此推荐绑定线程只在 P 核下运行。
+
+以 Intel i7-12700 为例，有 8 个 P 核，4 个 E 核，总共 20 线程，在加载 Qwen3.5-9B 模型时，用下面的命令。
+
+#+begin_src shell
+  llama serve -m Qwen3.5-9B-Q4_K_M.gguf --cpu-mask 0xFFFF --cpu-strict 1 --prio 2 -t 8 -c 81920 --jinja --port 11434 --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0 --presence-penalty 1.5
+#+end_src
+
+- =-t 8=: P核物理核数
+- =--cpu-mask 0xFFFF=: 只用逻辑处理器 0~15（P核）
+- =--cpu-strict 1=: 禁止线程漂移到掩码外
+- =--prio 2=: 线程优先级设置为 High
