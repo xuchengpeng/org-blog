@@ -1,0 +1,14 @@
+org/posts/2026-12-03-bind-llama-cpp-to-cpu-cores.org
+  h_76dde7977e1f21 1-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.30.1",
+  "base_commit_sha": "105bca2684935178f16df8a31318edde382f215a",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
