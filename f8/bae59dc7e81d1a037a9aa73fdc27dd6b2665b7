@@ -1,0 +1,14 @@
+org/posts/2026-12-02-local-deploy-qwen3-8b-model.org
+  h_76dde7977e1f21 12,16-17,19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.30.1",
+  "base_commit_sha": "f8bae59dc7e81d1a037a9aa73fdc27dd6b2665b7",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
