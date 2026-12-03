@@ -9,14 +9,14 @@ Qwen3-8B 是一款轻量模型，日常用来简单的写作、对话、逻辑�
 首先从 [[https://huggingface.co/Qwen/Qwen3-8B-GGUF][Hugging Face]] 下载 =Qwen3-8B-Q4_K_M.gguf= ，使用 llama.cpp 本地启动服务端。
 
 #+begin_src shell
-  llama serve -m Qwen3-8B-Q4_K_M.gguf -t 8 -c 16384 --jinja --port 11434 --temp 0.7 --top-p 0.8 --top-k 20 --min-p 0 --presence-penalty 1.5
+  llama serve -m Qwen3-8B-Q4_K_M.gguf -t 8 -c 16384 --jinja --port 11434 --temp 0.6 --top-p 0.95 --top-k 20 --min-p 0 --presence-penalty 1.5
 #+end_src
 
 官方推荐参数设置：
-- think 模式： Temperature=0.6, TopP=0.95, TopK=20, MinP=0, and PresencePenalty=1.5
-- no think 模式：Temperature=0.7, TopP=0.8, TopK=20, MinP=0, and PresencePenalty=1.5
+- 思考模式： Temperature=0.6, TopP=0.95, TopK=20, MinP=0, and PresencePenalty=1.5
+- 非思考模式：Temperature=0.7, TopP=0.8, TopK=20, MinP=0, and PresencePenalty=1.5
 
-这里服务端启动时默认设置了 no think 模式的参数，在对话时可以随时切换到 think 模式。
+这里服务端启动时默认设置了思考模式的参数，在对话时可以随时切换到非思考模式。
 
 接下来，在 gptel 中注册模型。
 
