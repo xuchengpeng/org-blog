@@ -6,7 +6,7 @@
 
 Qwen3-8B 是一款轻量模型，日常用来简单的写作、对话、逻辑推理、数学、编码还是可以的，而且中文友好，同时可以支持思考/非思考模式。
 
-首先从 [[https://huggingface.co/Qwen/Qwen3-8B-GGUF][Hugging Face]] 下载 =Qwen3-8B-Q4_K_M.gguf= ，使用 llama.cpp 本地启动服务端。
+首先从 [[https://huggingface.co/Qwen/Qwen3-8B-GGUF][Hugging Face]] 下载 =Qwen3-8B-Q4_K_M.gguf= （选择更新的 [[https://huggingface.co/unsloth/Qwen3.5-9B-GGUF][Qwen3.5-9B]] 是更好的选择），使用 llama.cpp 本地启动服务端。
 
 #+begin_src shell
   llama serve -m Qwen3-8B-Q4_K_M.gguf -t 8 -c 16384 --jinja --port 11434 --temp 0.6 --top-p 0.95 --top-k 20 --min-p 0 --presence-penalty 1.5
