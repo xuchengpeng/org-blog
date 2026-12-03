@@ -1,0 +1,62 @@
+#+TITLE: 本地部署 Qwen3-8B 模型
+#+AUTHOR: Chuck
+#+DESCRIPTION: 使用 llama.cpp 本地部署 Qwen3-8B 模型，在 Emacs 中使用 gptel 对接
+#+FILETAGS: :Emacs:LLM:
+#+DATE: <2026-12-02 Wed 15:00>
+
+Qwen3-8B 是一款轻量模型，日常用来简单的写作、对话、逻辑推理、数学、编码还是可以的，而且中文友好，同时可以支持思考/非思考模式。
+
+首先从 [[https://huggingface.co/Qwen/Qwen3-8B-GGUF][Hugging Face]] 下载 =Qwen3-8B-Q4_K_M.gguf= ，使用 llama.cpp 本地启动服务端。
+
+#+begin_src shell
+  llama serve -m Qwen3-8B-Q4_K_M.gguf -t 8 -c 16384 --jinja --port 11434 --temp 0.7 --top-p 0.8 --top-k 20 --min-p 0 --presence-penalty 1.5
+#+end_src
+
+官方推荐参数设置：
+- think 模式： Temperature=0.6, TopP=0.95, TopK=20, MinP=0, and PresencePenalty=1.5
+- no think 模式：Temperature=0.7, TopP=0.8, TopK=20, MinP=0, and PresencePenalty=1.5
+
+这里服务端启动时默认设置了 no think 模式的参数，在对话时可以随时切换到 think 模式。
+
+接下来，在 gptel 中注册模型。
+
+#+begin_src emacs-lisp
+  (gptel-make-openai "llama-cpp"
+    :host "localhost:11434"
+    :protocol "http"
+    :stream t
+    :models '(Qwen3-8B))
+#+end_src
+
+在多轮对话时，可随时进行思考/非思考模式的切换，注意在 user prompts 末尾增加 =/think= 或者 =/no_think= 进行切换。
+
+#+begin_src
+  > Who are you? /no_think
+
+    I am Qwen, a large language model designed to assist with various tasks and provide helpful information. I live in Emacs and am here to help you!
+
+  > How many 'r's are in 'strawberries'? /think
+
+    [Start thinking]
+    ...
+    [End thinking]
+    
+    There are 3 'r's in "strawberries".
+#+end_src
+
+但是通过这种方式在使用思考/非思考模式时，后端模型推理时用的参数都是一样的，除非是用户使用 curl 发送并配置不同的推理参数，比较麻烦，所以另外一种思路就是分别为两种模式注册模型。
+
+#+begin_src emacs-lisp
+  (gptel-make-openai "llama-cpp"
+    :host "localhost:11434"
+    :protocol "http"
+    :stream t
+    :models '((qwen3-think
+               :description "思考模式"
+               :request-params (:temperature 0.6 :top_p 0.95 :top_k 20 :min_p 0 :presence_penalty 1.5 :chat_template_kwargs (:enable_thinking t)))
+              (qwen3-no-think
+               :description "非思考模式"
+               :request-params (:temperature 0.7 :top_p 0.8 :top_k 20 :min_p 0 :presence_penalty 1.5 :chat_template_kwargs (:enable_thinking :json-false)))))
+#+end_src
+
+
