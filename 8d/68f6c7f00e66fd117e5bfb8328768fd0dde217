@@ -1,0 +1,14 @@
+org/projects/index.org
+  h_76dde7977e1f21 5-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.40.1",
+  "base_commit_sha": "8d68f6c7f00e66fd117e5bfb8328768fd0dde217",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
