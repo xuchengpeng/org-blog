@@ -1,0 +1,52 @@
+#+TITLE: 预编译 tree-sitter grammar
+#+AUTHOR: Chuck
+#+DESCRIPTION: 什么是 tree-sitter grammar，如何编译成二进制库
+#+FILETAGS: :Emacs:
+#+DATE: <2026-12-08 Tue 16:09>
+
+[[https://github.com/tree-sitter/tree-sitter][Tree-sitter]] 是一个解析器生成器 + 解析库，特点：
+
+- 通用：可为任何编程语言生成解析器
+- 增量：代码改动后只重新解析变化部分，微秒级
+- 容错：代码有语法错误也能解析出有用的树（这对编辑器至关重要）
+- 暴露具体语法树：保留括号、逗号等细节，方便精确定位
+
+Tree-sitter grammar 是用 tree-sitter 语法描述语言规则的定义文件（grammar.js），tree-sitter 工具据此生成一个增量式解析器，能把源代码文本解析成语法树（CST）。
+
+它是一份形式化的语言说明书——告诉 tree-sitter “这种语言的合法代码长什么样”：
+
+#+begin_src javascript
+  // grammar.js —— 描述一门"加法语言"
+  module.exports = grammar({
+      name: 'mylang',
+      rules: {
+          source_file: $ => repeat($.expression),
+          expression: $ => choice($.number, $.binary),
+          number: $ => /\d+/,
+          binary: $ => seq('(', $.expression, '+', $.expression, ')'),
+      }
+  });
+#+end_src
+
+通过 =tree-sitter generate= 命令，可以生成解析器代码：
+
+- =src/parser.c= 实现了语法中指定的解析器逻辑。
+- =src/tree_sitter/parser.h= 提供了生成的 =parser.c= 文件中使用的基本 C 定义。
+- =src/tree_sitter/alloc.h= 提供了可在外部扫描器中使用的内存分配宏。
+- =src/tree_sitter/array.h= 提供了可在外部扫描器中使用的数组宏。
+- =src/grammar.json= 包含语法的结构化表示；可用于重新生成解析器，而无需重新评估 =grammar.js= 。
+- =src/node-types.json= 提供关于各个语法节点的[[https://tree-sitter.github.io/tree-sitter/using-parsers/6-static-node-types.html][类型信息]]。
+
+许多语言都有一些标记，其结构无法用正则表达式描述，或者用正则表达式描述很不方便。比如，Python 中的缩进和取消缩进标记，Bash 和 Ruby 中的 heredoc（内嵌文档），Ruby 中的百分比字符串等。
+
+Tree-sitter 允许你使用外部扫描器来处理这类标记。外部扫描器是一组 C 函数，作为语法作者，你可以手写这些函数，为识别某些标记添加自定义逻辑。
+
+外部扫描器的代码一般写在 =src/scanner.c= 或 =src/scanner.cc= 中，内部需要实现 create/destroy/serialize/deserialize/scan 函数。
+
+有了解析器和扫描器的代码后，我们就可以使用编译器构建出二进制动态库。
+
+#+begin_src shell
+  cc -fPIC -c -I. parser.c
+  cc -fPIC -c -I. scanner.c
+  cc -fPIC -shared *.o -o libtree-sitter-xxx.so
+#+end_src
