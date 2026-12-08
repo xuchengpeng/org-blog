@@ -1,0 +1,14 @@
+org/posts/2026-12-08-precompile-tree-sitter-grammar.org
+  h_76dde7977e1f21 1-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.40.1",
+  "base_commit_sha": "7b22f71a053348d69b01d18c26d4d26b855dfeb1",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
