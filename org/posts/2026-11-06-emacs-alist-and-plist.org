@@ -1,0 +1,15 @@
+#+TITLE: Emacs alist and plist
+#+AUTHOR: Chuck
+#+DESCRIPTION: alist, plist
+#+FILETAGS: :Emacs:
+#+DATE: <2026-11-06 Thu 08:13>
+
+关联列表（又称 alist）是一个列表，其中每个元素都是一个 cons 对，像这样： ='((key1 . value1) (key2 . value2))= 。
+
+alist 中的条目可以有重复的键，并且会保持顺序。查找键时，列表中的第一个键具有优先权。在 alist 中查找键的时间与条目数量成正比。
+
+关联列表的条目难以修改。作为一个列表，它被设计为只能在列表头部添加或删除第一个条目。
+
+属性列表（又称 plist）是一个列表，但要被解释为成对的列表，像这样： ='(:key1 value1 :key2 value2)= 。
+
+属性列表不应有重复的键，并且长度应始终为偶数。plist 和 alist 查找键的时间都与条目数成正比，如果想获得接近 *O(1)* 的查询，应该使用哈希表。

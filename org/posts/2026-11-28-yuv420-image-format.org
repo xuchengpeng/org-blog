@@ -24,7 +24,7 @@
 #+end_src
 
 #+CAPTION: YUV420SP NV12
-[[file:weekly-things/yuv420sp_nv12.svg]]
+[[file:yuv420sp_nv12.svg]]
 
 #+begin_src mermaid :file yuv420sp_nv21.svg :exports none
   block
@@ -46,7 +46,7 @@
 #+end_src
 
 #+CAPTION: YUV420SP NV21
-[[file:weekly-things/yuv420sp_nv21.svg]]
+[[file:yuv420sp_nv21.svg]]
 
 #+begin_src mermaid :file yuv420p_yu12.svg :exports none
   block
@@ -68,7 +68,7 @@
 #+end_src
 
 #+CAPTION: YUV420P YU12(I420)
-[[file:weekly-things/yuv420p_yu12.svg]]
+[[file:yuv420p_yu12.svg]]
 
 #+begin_src mermaid :file yuv420p_yv12.svg :exports none
   block
@@ -90,4 +90,4 @@
 #+end_src
 
 #+CAPTION: YUV420P YV12
-[[file:weekly-things/yuv420p_yv12.svg]]
+[[file:yuv420p_yv12.svg]]

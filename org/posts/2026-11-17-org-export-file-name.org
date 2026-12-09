@@ -1,0 +1,7 @@
+#+TITLE: Org 导出文件名
+#+AUTHOR: Chuck
+#+DESCRIPTION: Org EXPORT_FILE_NAME
+#+FILETAGS: :Emacs:Org:
+#+DATE: <2026-11-17 Mon 11:17>
+
+在将 Org 导出为 HTMl 或 PDF 的文件时，导出的文件名默认和当前文件相同，仅修改对应后端的后缀，可以通过 =EXPORT_FILE_NAME= 来指定导出的文件名，比如在 Org 文件头部添加 =#+EXPORT_FILE_NAME: README= 后，再将 Org 文件导出为 HTML 时文件名就是 README.html 。
