@@ -2,14 +2,12 @@
 #+AUTHOR: Chuck
 #+DATE: <2024-12-12 Thu 15:53>
 #+FILETAGS: :Software:
-
-A collections of website archives where you can download MDict dictionaries.
+#+DESCRIPTION: A collections of website archives where you can download MDict dictionaries.
 
 FreeMdict 的分享：
 - [[https://downloads.freemdict.com][FreeMdict]]
 - [[https://cloud.freemdict.com/index.php/s/pgKcDcbSDTCzXCs][GoldenDict Dictionaries]]
 
-基本质量较好的英文词典：
-- 港版 牛津英汉辞书 全系列 MDX : [[https://cloud.freemdict.com/index.php/s/Pg5ZwcNAdAB7RDX][FreeMdict Cloud]] [[https://pan.baidu.com/s/1zVv9pewhUlPs10EJXc8dew?pwd=qy6k][百度网盘]]
-- OALDPEX : FreeMdict Cloud [[https://cloud.freemdict.com/index.php/s/giyj69G7Q7syAdZ][Part1]] [[https://cloud.freemdict.com/index.php/s/BjyDpWaFAzntbQi][Part2]] [[https://pan.baidu.com/s/17Lux7rgFx_YmClI-fXXeFg][百度网盘]]
-
+质量较好的英文词典：
+- 港版 牛津英汉辞书 全系列 MDX : [[https://cloud.freemdict.com/index.php/s/Pg5ZwcNAdAB7RDX][FreeMdictCloud]] [[https://pan.baidu.com/s/1zVv9pewhUlPs10EJXc8dew?pwd=qy6k][百度网盘]]
+- OALDPEX : FreeMdict Cloud [[https://cloud.freemdict.com/index.php/s/giyj69G7Q7syAdZ][Part1]] [[https://cloud.freemdict.com/index.php/s/BjyDpWaFAzntbQi][Part2]]
