@@ -1,6 +1,6 @@
 #+TITLE: 王小波《绿毛水怪》
 #+AUTHOR: Chuck
-#+DESCRIPTION: 王小波, 绿毛水怪, 这辈子, 变形记, 猫, 我在荒岛上迎接黎明
+#+DESCRIPTION: 王小波, 绿毛水怪, 这辈子, 变形记, 猫, 我在荒岛上迎接黎明, 地久天长
 #+FILETAGS: :Reading:
 #+DATE: <2026-12-07 Mon 08:00>
 
@@ -52,4 +52,10 @@
 
 #+begin_quote
 人在孤独和荒芜中如何守住理想与精神自由，并主动迎接属于自己的黎明。
+#+end_quote
+
+** 地久天长
+
+#+begin_quote
+青春、浪漫与伤感，主题是友谊、爱与记忆的“地久天长”。
 #+end_quote
