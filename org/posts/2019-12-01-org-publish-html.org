@@ -89,19 +89,19 @@ Then run =org-publish-project= to generate html files to =~/blog/public= folder.
 - 2026-11-11 Posts 页面文章列表按照年份聚合；生成最近 10 篇文章列表文件，用于主页显示最近文章。
 - 2026-11-10 优化 Fuse 索引的生成，不再使用生成的 html 文件来提取信息，直接在 Org 文件导出时生成索引； Posts 页面使用索引生成，不再使用 sitemap 来生成站点文件。
 - 2026-11-09 优化 tags 页面的生成，发布 blog-pages 时通过指定 ~:preparation-function~ 函数来生成 blog-posts 对应的 tags文件。
-- 2026-11-06 Add tags page with sitemap function.
-- 2026-11-04 Define a customized HTML export backend.
-- 2025-12-22 Publish with [[https://github.com/xuchengpeng/org-blog/blob/main/publish.el][publish.el]].
-- 2025-10-28 Export woff2 files.
-- 2025-09-24 Render math with MathJax 4.
-- 2025-07-29 Search with [[https://www.fusejs.io/][Fuse.js]].
-- 2025-03-08 Insert post-meta for blog post.
-- 2025-02-14 Don't use babel during export.
-- 2025-02-13 Change date style of post list.
-- 2025-02-05 Remove default meta description and keywords, customize meta tags in post files.
-- 2025-01-27 Include chinese characters while generating stable IDs.
-- 2025-01-08 Export checkbox with html type.
-- 2025-01-07 Publish head, header and footer from HTML assets.
+- 2026-11-06 通过 sitemap 生成 tags 页面。
+- 2026-11-04 自定义 HTML 导出引擎生成站点文件。
+- 2025-12-22 使用 [[https://github.com/xuchengpeng/org-blog/blob/main/publish.el][publish.el]] 导出博客。
+- 2025-10-28 导出 woff2 字体文件。
+- 2025-09-24 使用 MathJax 4 渲染公式[fn:mathjax]。
+- 2025-07-29 使用 [[https://www.fusejs.io/][Fuse.js]] 实现博客搜索。
+- 2025-03-08 为博客文件添加 meta 信息。
+- 2025-02-14 博客导出时不使用 babel 。
+- 2025-02-13 修改文章列表的日期格式。
+- 2025-02-05 删除默认的 meta 信息，使用在每篇文章中自定义的 meta 信息。
+- 2025-01-27 生成稳定的 ID 时包含中文字符。
+- 2025-01-08 导出 HTML 格式的选中框。
+- 2025-01-07 从 HTML 文件中读取定义的head，header 和 footer 。
 - 2025-01-06 Export the CSS selectors only.
 - 2025-01-03 Prefer HTML5 semantic elements, export txt files.
 - 2024-12-31 Remove preview contents, generate posts page automatically.
@@ -163,3 +163,5 @@ More examples
 * Footnotes
 
 [fn:sidenote] Sidenote 的设计网上有很多的示例，可以参考 https://gwern.net/sidenote 。
+
+[fn:mathjax] =org-html-mathjax-options= 中 path 默认指定的还是 MathJax version 3 。
