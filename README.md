@@ -6,10 +6,10 @@ Publish org blog:
 emacs -Q --script publish.el
 ```
 
-Minify CSS/JavaScript/HTML after publishing:
+Minify CSS/JavaScript/HTML and run Pagefind to index the site after publishing:
 
 ```bash
-npm run minify
+npm run build
 ```
 
 Add org capture template:

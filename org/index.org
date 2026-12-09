@@ -3,6 +3,7 @@
 #+DESCRIPTION: Personal website, powered by Emacs & Org mode.
 #+FILETAGS: :Blog:Reading:Technology:Programming:
 #+OPTIONS: toc:nil title:nil
+#+PAGEFIND_IGNORE: t
 
 #+begin_verse
 莫听穿林打叶声，何妨吟啸且徐行。竹杖芒鞋轻胜马，谁怕？一蓑烟雨任平生。

@@ -85,6 +85,7 @@ Then run =org-publish-project= to generate html files to =~/blog/public= folder.
 
 * Update
 
+- 2026-12-09 使用 [[https://pagefind.app/][Pagefind]][fn:pagefind] 实现博客搜索，替换 Fuse.js；支持全文搜索和中文分词。
 - 2026-11-13 增加 sidenote[fn:sidenote] 到文章右侧；更新文章目录生成的样式，默认折叠关闭。
 - 2026-11-11 Posts 页面文章列表按照年份聚合；生成最近 10 篇文章列表文件，用于主页显示最近文章。
 - 2026-11-10 优化 Fuse 索引的生成，不再使用生成的 html 文件来提取信息，直接在 Org 文件导出时生成索引； Posts 页面使用索引生成，不再使用 sitemap 来生成站点文件。
@@ -161,6 +162,8 @@ More examples
 #+end_details
 
 * Footnotes
+
+[fn:pagefind] Pagefind 适合中大型静态网站和文档/博客全文检索（按需加载索引、省带宽、支持多语言/CJK 分词）；Fuse.js 更适合小型数据集、前端已有 JSON 数据或强依赖拼写容错（模糊匹配）的场景。
 
 [fn:sidenote] Sidenote 的设计网上有很多的示例，可以参考 https://gwern.net/sidenote 。
 

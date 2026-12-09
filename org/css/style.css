@@ -710,60 +710,44 @@ mjx-container[jax="CHTML"][display="true"] {
   margin: auto;
 }
 
-#search-box input {
-  padding: 0.2em 0.6em;
-  width: 100%;
-  color: rgb(var(--primary));
-  background: 0 0;
-  font: inherit;
-  border: 2px solid rgb(var(--border));
-  border-radius: var(--radius);
+/* Pagefind Component UI theme overrides; rgb(var(--...)) values follow the
+   site theme, so light/dark are both covered by this single block. */
+pagefind-searchbox {
+  --pf-text: rgb(var(--primary));
+  --pf-text-secondary: rgb(var(--content));
+  --pf-text-muted: rgb(var(--secondary));
+  --pf-background: rgb(var(--theme));
+  --pf-border: rgb(var(--border));
+  --pf-border-focus: rgb(var(--link));
+  --pf-hover: rgb(var(--code-bg));
+  --pf-mark: rgb(var(--link));
+  --pf-border-radius: var(--radius);
+  --pf-font: var(--font-sans);
+  --pf-input-height: 2em;
+  --pf-input-font-size: 1em;
+  --pf-summary-font-size: 0.8em;
+  --pf-result-title-font-size: 1em;
+  --pf-result-excerpt-font-size: 0.875em;
+  --pf-searchbox-max-width: 100%;
+  --pf-searchbox-dropdown-max-height: min(80vh, 800px);
 
-  &:focus {
-    background: 0 0;
-    border-color: rgb(var(--secondary));
+  & .pf-searchbox-result-title {
+    font-size: var(--pf-result-title-font-size) !important;
+    font-weight: bold !important;
+  }
+
+  & .pf-searchbox-result-excerpt {
+    font-size: var(--pf-result-excerpt-font-size) !important;
   }
 }
 
-#search-results {
-  margin: 0.6em 0;
-  padding: 0;
-  width: 100%;
-}
-
-#search-results li {
-  list-style: none;
-  margin: 0.6em 0;
-  padding: 0;
-}
-
-#search-results a {
-  display: flex;
-  flex-direction: column;
-  background: rgb(var(--code-bg));
-  border: 0;
-  border-radius: var(--radius);
-  outline: 0;
-  padding: 0.6em;
-
-  &:focus,
-  &:hover {
-    background: rgba(var(--link), 0.25);
-  }
-
-  & h2 {
-    font-size: 1.2em;
-    font-weight: bold;
-    margin: 0;
-    color: rgb(var(--primary));
-  }
-
-  & p {
-    font-size: 0.875em;
-    font-style: italic;
-    margin: 0;
-    color: rgb(var(--secondary));
-  }
+/* The component ships font-weight 500 for result titles, which the site's
+   regular-only font faces render as thin text (browsers synthesize bold
+   only for weights >= 600).  !important is needed to beat the component's
+   triple-ID-specificity :is() hacks. */
+pagefind-searchbox .pf-searchbox-result-title,
+pagefind-searchbox .pf-result-title {
+  font-weight: bold !important;
 }
 
 .org-builtin,

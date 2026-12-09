@@ -1,5 +1,6 @@
 #+TITLE: 404
 #+OPTIONS: toc:nil date:nil
+#+PAGEFIND_IGNORE: t
 
 #+begin_export html
 <p>

@@ -19,7 +19,6 @@
 (add-to-list 'load-path +org-blog-root-dir)
 
 (require 'subr-x)
-(require 'json)
 (require 'ox-publish)
 (require 'htmlize)
 
@@ -95,7 +94,7 @@ If `NAMED-ONLY` is non-nil, return nil."
 (advice-add #'org-html--reference :override #'+org-html-stable-ids-reference)
 
 (defun +org-blog-pages-prepare (project)
-  "Generate search index, posts and tags page for all posts.
+  "Generate posts and tags page for all posts.
 
 PROJECT is the property list of the project being prepared."
   (message "Preparation for blog-pages")
@@ -118,24 +117,12 @@ PROJECT is the property list of the project being prepared."
                                  :title (org-publish-find-title file pages-project))))
                        (directory-files-recursively posts-dir "\\.org$"))
                       (lambda (a b)
-                        (time-less-p (plist-get a :date) (plist-get b :date)))))
-         (search-index nil))
+                        (time-less-p (plist-get a :date) (plist-get b :date))))))
     (dolist (post posts)
-      (push (list :title (plist-get post :title)
-                  :description (plist-get post :description)
-                  :keywords (string-join (plist-get post :tags) ",")
-                  :url (concat "/"
-                               (file-name-sans-extension (file-relative-name (plist-get post :file)
-                                                                             base-dir))
-                               ".html"))
-            search-index)
       (dolist (tag (plist-get post :tags))
         (push post (gethash tag t-table)))
       (let ((year (format-time-string "%Y" (plist-get post :date))))
         (push post (gethash year y-table))))
-    (message "Generating search index")
-    (with-temp-file (expand-file-name "index.json" base-dir)
-      (insert (json-encode (vconcat search-index))))
     (message "Generating recent posts")
     (with-temp-file (expand-file-name "recent-posts.inc" base-dir)
       (dolist (post (seq-take (reverse posts) 10))
@@ -146,7 +133,8 @@ PROJECT is the property list of the project being prepared."
     (message "Generating posts page")
     (with-temp-file posts-page
       (insert "#+TITLE: Posts\n"
-              "#+OPTIONS: toc:nil date:nil\n\n")
+              "#+OPTIONS: toc:nil date:nil\n"
+              "#+PAGEFIND_IGNORE: t\n\n")
       (dolist (year (sort (hash-table-keys y-table) #'string>))
         (insert (format "\n* %s\n\n" year))
         (dolist (post (gethash year y-table))
@@ -160,7 +148,8 @@ PROJECT is the property list of the project being prepared."
                        (format "%s.org" (+org-html-stable-ids-to-kebab-case tag))
                        tags-dir)
         (insert "#+TITLE: Tag: " tag "\n"
-                "#+OPTIONS: toc:nil date:nil\n\n")
+                "#+OPTIONS: toc:nil date:nil\n"
+                "#+PAGEFIND_IGNORE: t\n\n")
         (dolist (post (gethash tag t-table))
           (insert (format "- %s [[file:%s][%s]]\n"
                           (format-time-string "%b %d, %Y" (plist-get post :date))
@@ -168,7 +157,8 @@ PROJECT is the property list of the project being prepared."
                           (plist-get post :title))))))
     (with-temp-file (expand-file-name "index.org" tags-dir)
       (insert "#+TITLE: Tags\n"
-              "#+OPTIONS: toc:nil date:nil\n\n")
+              "#+OPTIONS: toc:nil date:nil\n"
+              "#+PAGEFIND_IGNORE: t\n\n")
       (dolist (tag (sort (hash-table-keys t-table) #'string<))
         (insert (format "- [[file:%s][%s]] /%d/\n"
                         (format "%s.org" (+org-html-stable-ids-to-kebab-case tag))
@@ -201,7 +191,8 @@ Return the table of contents as a string, or nil."
 
 (org-export-define-derived-backend '+org-html 'html
   :translate-alist '((template . +org-html-template)
-                     (inner-template . +org-html-inner-template)))
+                     (inner-template . +org-html-inner-template))
+  :options-alist '((:pagefind-ignore "PAGEFIND_IGNORE" nil)))
 
 (defun +org-html-template (contents info)
   "Return complete document string after HTML conversion.
@@ -209,7 +200,7 @@ CONTENTS is the transcoded contents string.  INFO is a plist
 holding export options."
   (concat
    "<!DOCTYPE html>\n"
-   "<html lang=\"en\" class=\"scroll-smooth\">\n"
+   (format "<html lang=\"%s\" class=\"scroll-smooth\">\n" (plist-get info :language))
    "<head>\n"
    "<meta charset=\"utf-8\">\n"
    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n"
@@ -240,7 +231,10 @@ holding export options."
 CONTENTS is the transcoded contents string.  INFO is a plist
 holding export options."
   (concat
-   "<main class=\"main\">\n"
+   ;; Pages without data-pagefind-body are skipped by Pagefind
+   ;; entirely (as long as any other page carries the marker).
+   (format "<main class=\"main\"%s>\n"
+           (if (plist-get info :pagefind-ignore) "" " data-pagefind-body"))
    "<article class=\"article\">\n"
    (when (plist-get info :with-title)
      (concat
@@ -293,7 +287,7 @@ Return output file name."
          :auto-sitemap nil)
         ("blog-static"
          :base-directory ,(expand-file-name "org" +org-blog-root-dir)
-         :base-extension "js\\|css\\|jpg\\|png\\|svg\\|gif\\|webp\\|ico\\|txt\\|json\\|webmanifest\\|woff2"
+         :base-extension "js\\|css\\|jpg\\|png\\|svg\\|gif\\|webp\\|ico\\|txt\\|webmanifest\\|woff2"
          :recursive t
          :publishing-function org-publish-attachment
          :publishing-directory ,(expand-file-name "public" +org-blog-root-dir))
