@@ -1,0 +1,54 @@
+package.json
+  s_0fc79a2b8ec97a::t_ef95ccf6adbe48 16
+  h_76dde7977e1f21 5
+  s_0fc79a2b8ec97a::t_1e7caf4008e131 17-18
+publish.el
+  s_0fc79a2b8ec97a::t_65ae223dc9b724 136-137,160-161
+  h_76dde7977e1f21 151-152
+  s_0fc79a2b8ec97a::t_afe0b4c9d52c27 203
+  s_0fc79a2b8ec97a::t_aca3928c14cb9e 97
+  s_0fc79a2b8ec97a::t_3c55228a71dfa2 290
+  s_0fc79a2b8ec97a::t_8f110eaa8ada56 120
+  s_0fc79a2b8ec97a::t_f37d17f2984fcc 234-237
+  s_0fc79a2b8ec97a::t_3525f6b197f44a 194-195
+org/css/style.css
+  s_0fc79a2b8ec97a::t_778fba72915534 745,749-750
+  s_0fc79a2b8ec97a::t_8ba43af3654b2c 713,723-736
+  s_0fc79a2b8ec97a::t_18375b1d1dbad8 714-722,739-740,742,746-748
+  s_0fc79a2b8ec97a::t_603e809857510a 744
+org/index.org
+  s_0fc79a2b8ec97a::t_948c290992002b 6
+.github/workflows/main.yml
+  h_76dde7977e1f21 33
+org/posts/2019-12-01-org-publish-html.org
+  s_0fc79a2b8ec97a::t_52b2638541fa9a 88
+  h_76dde7977e1f21 166-167
+README.md
+  h_76dde7977e1f21 9,12
+org/search/index.org
+  h_76dde7977e1f21 10
+  s_0fc79a2b8ec97a::t_7919888d0dd236 4,7-8
+org/404.org
+  s_0fc79a2b8ec97a::t_ab4160149b6c75 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.60.1",
+  "base_commit_sha": "ca3a9088d6d8ae6ffde5360fa978e9e860876091",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_0fc79a2b8ec97a": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_da6582df1ffeNRUvOG3bW0LAZo",
+        "model": "GLM-5.3"
+      },
+      "human_author": null
+    }
+  }
+}
