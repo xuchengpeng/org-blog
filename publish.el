@@ -192,7 +192,7 @@ Return the table of contents as a string, or nil."
 (org-export-define-derived-backend '+org-html 'html
   :translate-alist '((template . +org-html-template)
                      (inner-template . +org-html-inner-template))
-  :options-alist '((:pagefind-ignore "PAGEFIND_IGNORE" nil)))
+  :options-alist '((:pagefind-ignore "PAGEFIND_IGNORE" nil nil)))
 
 (defun +org-html-template (contents info)
   "Return complete document string after HTML conversion.
