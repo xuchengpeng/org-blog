@@ -1,0 +1,14 @@
+org/posts/2026-12-07-wangxiaobo-lvmaoshuiguai.org
+  h_76dde7977e1f21 3,56-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.40.1",
+  "base_commit_sha": "b433999b0de48cd77d06db0164e01d56a2b1afdb",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
