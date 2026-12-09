@@ -710,8 +710,6 @@ mjx-container[jax="CHTML"][display="true"] {
   margin: auto;
 }
 
-/* Pagefind Component UI theme overrides; rgb(var(--...)) values follow the
-   site theme, so light/dark are both covered by this single block. */
 pagefind-searchbox {
   --pf-text: rgb(var(--primary));
   --pf-text-secondary: rgb(var(--content));
@@ -739,15 +737,6 @@ pagefind-searchbox {
   & .pf-searchbox-result-excerpt {
     font-size: var(--pf-result-excerpt-font-size) !important;
   }
-}
-
-/* The component ships font-weight 500 for result titles, which the site's
-   regular-only font faces render as thin text (browsers synthesize bold
-   only for weights >= 600).  !important is needed to beat the component's
-   triple-ID-specificity :is() hacks. */
-pagefind-searchbox .pf-searchbox-result-title,
-pagefind-searchbox .pf-result-title {
-  font-weight: bold !important;
 }
 
 .org-builtin,
