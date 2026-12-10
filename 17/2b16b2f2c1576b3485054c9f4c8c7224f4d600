@@ -1,0 +1,14 @@
+org/posts/2026-11-24-luxun-nahan.org
+  h_76dde7977e1f21 5,33-36,43-50,54-55
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.70.1",
+  "base_commit_sha": "172b16b2f2c1576b3485054c9f4c8c7224f4d600",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
