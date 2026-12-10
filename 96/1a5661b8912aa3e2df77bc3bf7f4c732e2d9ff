@@ -1,0 +1,22 @@
+org/css/style.css
+  s_0fc79a2b8ec97a::t_55fa089ab5637e 733
+  s_0fc79a2b8ec97a::t_7e83bba6fe0362 713-717,735-737,740-741
+org/search/index.org
+  s_0fc79a2b8ec97a::t_28582b044bfbe2 10-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.60.1",
+  "base_commit_sha": "961a5661b8912aa3e2df77bc3bf7f4c732e2d9ff",
+  "prompts": {},
+  "sessions": {
+    "s_0fc79a2b8ec97a": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_da6582df1ffeNRUvOG3bW0LAZo",
+        "model": "GLM-5.3"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
