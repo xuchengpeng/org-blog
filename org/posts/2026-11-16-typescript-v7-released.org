@@ -1,7 +1,7 @@
 #+TITLE: Typescript v7 发布了
 #+AUTHOR: Chuck
 #+DESCRIPTION: Typescript
-#+FILETAGS: :Emacs:LSP:Eglot:
+#+FILETAGS: :Emacs:LSP:Eglot:Software:
 #+DATE: <2026-11-16 Mon 12:17>
 
 Typescript v7 发布了，使用 Go 语言编写，并且内置完成对 LSP 的支持，可以直接替换 typescript-language-server 了。

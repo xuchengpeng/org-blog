@@ -1,0 +1,30 @@
+#+TITLE: 使用 Pagefind 搜索博客站点
+#+AUTHOR: Chuck
+#+FILETAGS: :Software:Web:
+#+DATE: <2026-12-10 Thu 09:37>
+#+LANGUAGE: zh
+
+之前我的博客站点一直是使用 [[https://www.fusejs.io/][Fuse.js]] 来在浏览器侧做短侧搜索的，搜索所使用的 json 数据索引是在 Org 文件导出时，根据文件头中的 FILETAGS 和 DESCRIPTION 来填充的，现在会遇到两个问题。
+
+1. FILETAGS 和 DESCRIPTION 只包含了文章的一些关键词信息，没有包含正片文章的内容，所以此时搜索结果不全；
+2. 如果把整篇文章内容都加到 json 数据索引中，生成的文件会比较大，每次打开搜索时都会加载读取整个文件，速度会比较慢。
+
+[[https://pagefind.app/][Pagefind]] 刚好能满足我的静态博客站点的搜索诉求，同时又能解决我会遇到的问题。
+
+Pagefind 的目标是：让拥有数万页面的网站也能在浏览器中被搜索，同时尽可能减少带宽消耗。Pagefind 的搜索索引被拆分成多个块，因此在浏览器中搜索时，只需加载搜索索引的一小部分。Pagefind 可以在一个拥有 10000 个页面的站点上运行全文搜索，总网络负载低于 300kB（包括 Pagefind 库本身）。对大多数站点而言，这个数值会更接近 100kB。
+
+总的来说，Pagefind 适合中大型静态网站和文档/博客全文检索（按需加载索引、省带宽、支持多语言/CJK 分词）；Fuse.js 更适合小型数据集、前端已有 JSON 数据或强依赖拼写容错（模糊匹配）的场景。
+
+把我的博客站点搜索改造成 Pagefind ，需要做的修改也不多。
+
+1. 搜索 HTML 页面删除 Fuse.js 相关的代码，包括 CDN 引入、json 数据索引加载、防抖、键盘导航，这些 Pagefind 自带。
+2. 替换为 =pagefind-component-ui.css/js= + 四个 web components =pagefind-input/pagefind-summary/pagefind-results/pagefind-keyboard-hints= ，使用 .search-ui div 包裹。
+3. publish.el 导出代码删除 json 数据索引的生成代码；
+4. 自定义 HTML 导出后端的 =:options-alist= 增加 =PAGEFIND_IGNORE= 关键字，设置为 t 的 Org 页面不会生成到 Pagefind 的搜索索引中。
+5. =<html lang>= 从默认写死为 =en= 改为从 Org 文件读取 =#+LANGUAGE= 。
+6. =<main>= 按照 Org 文件 =PAGEFIND_IGNORE= 的条件，设置为 t 时不添加 =data-pagefind-body= ，否则不添加。
+7. 为 Posts 、Tags、Search、404 等不参与搜索的页面添加 =#+PAGEFIND_IGNORE: t= 。
+8. CSS 样式中删除旧的 =#search-box/#search-results= ，添加新增组件的样式，通过 =--pf-*= 变量映射为当前站点的亮暗主题配色。
+9. 站点导出脚本的最后，增加一条命令 =pagefind --site public --force-language zh= 来生成 Pagefind 的代码和数据索引。我的博客只包含中文和英文，就设置强制设置为 zh 了，如果不设置的话有个小坑，当搜索页面 lang 为 en 时，Pagefind 就搜索不到 zh 页面了。
+
+至此，改造就完成了，Pagefind 的搜索速度也是真的快，而且还高亮了搜索关键字，文章内的章节也能选择跳转，整体功能体验上比以前自己糊的那一套要强不少。
