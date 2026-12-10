@@ -343,7 +343,8 @@ pre {
 }
 
 .article .footdef {
-  font-size: 0.9em;
+  font-size: 1em;
+  margin: 0.5em 0;
 
   & .footpara {
     display: inline;
