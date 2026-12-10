@@ -710,7 +710,11 @@ mjx-container[jax="CHTML"][display="true"] {
   margin: auto;
 }
 
-pagefind-searchbox {
+.search-ui {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+
   --pf-text: rgb(var(--primary));
   --pf-text-secondary: rgb(var(--content));
   --pf-text-muted: rgb(var(--secondary));
@@ -726,16 +730,15 @@ pagefind-searchbox {
   --pf-summary-font-size: 0.8em;
   --pf-result-title-font-size: 1em;
   --pf-result-excerpt-font-size: 0.875em;
-  --pf-searchbox-max-width: 100%;
-  --pf-searchbox-dropdown-max-height: min(80vh, 800px);
+  --pf-results-gap: 0.6em;
 
-  & .pf-searchbox-result-title {
-    font-size: var(--pf-result-title-font-size) !important;
-    font-weight: bold !important;
+  & > pagefind-summary:has(.pf-summary:empty),
+  & > pagefind-results:has(.pf-results:empty) {
+    display: none;
   }
 
-  & .pf-searchbox-result-excerpt {
-    font-size: var(--pf-result-excerpt-font-size) !important;
+  & .pf-result-title {
+    font-weight: bold !important;
   }
 }
 

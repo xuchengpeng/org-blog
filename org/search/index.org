@@ -7,5 +7,10 @@
 <link rel="stylesheet" href="/pagefind/pagefind-component-ui.css">
 <script defer src="/pagefind/pagefind-component-ui.js"></script>
 
-<pagefind-searchbox class="pagefind-searchbox"></pagefind-searchbox>
+<div class="search-ui">
+  <pagefind-input></pagefind-input>
+  <pagefind-summary></pagefind-summary>
+  <pagefind-results></pagefind-results>
+  <pagefind-keyboard-hints></pagefind-keyboard-hints>
+</div>
 #+end_export
