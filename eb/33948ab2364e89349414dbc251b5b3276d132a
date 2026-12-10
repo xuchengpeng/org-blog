@@ -1,0 +1,16 @@
+org/posts/2026-11-16-typescript-v7-released.org
+  h_76dde7977e1f21 4
+org/posts/2026-12-10-use-pagefind-to-search-blog-site.org
+  h_76dde7977e1f21 1-30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.60.1",
+  "base_commit_sha": "eb33948ab2364e89349414dbc251b5b3276d132a",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
