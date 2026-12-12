@@ -1,0 +1,23 @@
+#+TITLE: Emacs 的标准值和默认值
+#+AUTHOR: Chuck
+#+FILETAGS: :Emacs:
+#+DATE: <2026-12-12 Sat 14:53>
+#+LANGUAGE: zh
+
+=standard-value= （变量属性）：
+
+- 是 =defcustom= 自动记录的出厂值，存为符号属性： =(get 'mode-line-format 'standard-value)= → =((quote (...)))= ，需 =eval= 还原
+- 不受任何 =setq / setq-default / customize= 修改影响，永远不变
+- 只有 =defcustom= 定义的变量才有（ =defvar= 没有）
+
+=default-value= （函数）：
+
+- 返回 buffer-local 变量的当前默认值，即未设置局部值的 buffer 所看到的值
+- 会被 =setq-default= （或在 buffer 外 =setq= ）改变
+- 对任何 buffer-local 变量都可用
+
+#+begin_src emacs-lisp
+  (setq-default foo 1)
+  (default-value 'foo)              ; => 1，再 setq-default 后就变了
+  (eval (car (get 'foo 'standard-value))) ; => 永远是 defcustom 时的初始值
+#+end_src
