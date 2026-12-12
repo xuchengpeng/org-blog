@@ -1,0 +1,14 @@
+org/posts/2026-12-12-emacs-standard-and-default-value.org
+  h_76dde7977e1f21 1-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.70.1",
+  "base_commit_sha": "28c6b086d5e52501d1bda67e92d76e4667f6de37",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
