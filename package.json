@@ -1,7 +1,7 @@
 {
   "dependencies": {
     "cssnano": "^7.1.9",
-    "htmlnano": "^3.7.0",
+    "htmlnano": "^3.8.0",
     "pagefind": "^1.6.0",
     "postcss": "^8.5.35",
     "postcss-cli": "^11.0.1",
