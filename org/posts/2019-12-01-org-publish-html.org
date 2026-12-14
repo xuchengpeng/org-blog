@@ -85,6 +85,7 @@ Then run =org-publish-project= to generate html files to =~/blog/public= folder.
 
 * Update
 
+- 2026-12-14 目录导出时使用 nav 元素包裹，这样整个目录在 Pagefind 索引时会被忽略。
 - 2026-12-09 使用 [[https://pagefind.app/][Pagefind]][fn:pagefind] 实现博客搜索，替换 Fuse.js；支持全文搜索和中文分词。
 - 2026-11-13 增加 sidenote[fn:sidenote] 到文章右侧；更新文章目录生成的样式，默认折叠关闭。
 - 2026-11-11 Posts 页面文章列表按照年份聚合；生成最近 10 篇文章列表文件，用于主页显示最近文章。
