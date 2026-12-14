@@ -1,10 +1,8 @@
 #+TITLE: Linux /dev/null
 #+AUTHOR: Chuck
-#+DESCRIPTION: /dev/null
 #+FILETAGS: :Linux:
 #+DATE: <2026-11-16 Mon 16:17>
-
-** /dev/null
+#+LANGUAGE: zh
 
 在 Linux 的脚本命令中，经常看到一条命令后有 ~2>/dev/null~ ，这个意思是将命令运行产生的标准错误[fn:stderr]输出丢弃，不显示在屏幕上。 ~>~ 是重定向符号，表示把命令的输出发送到后面的位置， ~/dev/null~ 为重定向的位置，是一个特殊的空设备文件，所有写入的数据都会直接被丢弃，同时返回写入成功的状态。
 
