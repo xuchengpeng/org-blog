@@ -1,0 +1,14 @@
+org/posts/2026-11-16-linux-dev-null.org
+  h_76dde7977e1f21 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.70.1",
+  "base_commit_sha": "3e4974aa33bec09d4321082a08a0b9db455646fb",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
