@@ -1,0 +1,20 @@
+org/posts/2026-12-15-quote-globs-in-npm-scripts.org
+  s_dc4aa35eaa9a5f::t_87c24cc88c90c4 1-41,43-45
+  s_dc4aa35eaa9a5f::t_1641a508643811 42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.70.1",
+  "base_commit_sha": "a305238efb7daf5ed3b52f3e181c9af0880f0e62",
+  "prompts": {},
+  "sessions": {
+    "s_dc4aa35eaa9a5f": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d876b7078ffec4S1uPqBoLyvG7",
+        "model": "GLM-5.3"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
