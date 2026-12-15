@@ -411,14 +411,25 @@ pre {
 
   & th {
     color: rgb(var(--primary));
-    padding: 0.5em 0.3em;
-    border: 1px solid rgb(var(--border));
+    font-weight: bold;
+    padding: 0.5em 0.75em;
+    border: none;
+    border-bottom: 2px solid rgb(var(--border));
   }
 
   & td {
     color: rgb(var(--content));
-    padding: 0.5em 0.3em;
-    border: 1px solid rgb(var(--border));
+    padding: 0.5em 0.75em;
+    border: none;
+    border-bottom: 1px solid rgb(var(--border));
+  }
+
+  & tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  & tbody tr:hover td {
+    background-color: rgb(var(--code-bg));
   }
 
   & caption {
