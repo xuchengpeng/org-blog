@@ -1,0 +1,19 @@
+package.json
+  s_dc4aa35eaa9a5f::t_fccf69e79a92a5 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.70.1",
+  "base_commit_sha": "54902413a528bad65adf591011ae32df122ec044",
+  "prompts": {},
+  "sessions": {
+    "s_dc4aa35eaa9a5f": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d876b7078ffec4S1uPqBoLyvG7",
+        "model": "GLM-5.3"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
