@@ -1,3 +1,4 @@
 {
-    "preset": "safe"
+  "preset": "safe",
+  "minifySvg": false
 }
