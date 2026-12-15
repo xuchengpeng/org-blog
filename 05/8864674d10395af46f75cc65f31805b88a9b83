@@ -1,0 +1,14 @@
+package.json
+  h_76dde7977e1f21 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.70.1",
+  "base_commit_sha": "058864674d10395af46f75cc65f31805b88a9b83",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
