@@ -1,0 +1,16 @@
+htmlnanorc.json
+  h_76dde7977e1f21 2-4
+package.json
+  h_76dde7977e1f21 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.70.1",
+  "base_commit_sha": "0407efb2998b2c041c4220d3dae2495559ef392d",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
