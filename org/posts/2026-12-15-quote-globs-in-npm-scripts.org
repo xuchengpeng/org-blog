@@ -1,0 +1,45 @@
+#+TITLE: npm scripts 中的 glob 要加引号
+#+AUTHOR: Chuck
+#+FILETAGS: :Software:Web:
+#+DATE: <2026-12-15 Tue 15:28>
+#+LANGUAGE: zh
+
+博客的 HTML 由 org-publish 导出到 public 目录，然后 [[https://github.com/posthtml/htmlnano][htmlnano]] 压缩，在 package.json 中定义的脚本是：
+
+#+begin_src json
+  "minify-html": "htmlnano public/**/*.html --in-place -c htmlnanorc.json"
+#+end_src
+
+这个脚本在本地 Windows 上运行一切正常，但推送到 GitHub Actions（ubuntu-latest）构建时，public 根目录的 index.html 和 404.html 没有被压缩，而 posts、about 等子目录下的 HTML 都正常压缩了。
+
+先用 Node 验证 glob 模式本身没问题， =public/**/*.html= 能匹配到包括根目录两个文件在内的全部 204 个 HTML 文件，说明问题不在模式上，而是 glob 根本没有到达 htmlnano。
+
+在 Linux 上， npm 会用 sh 来执行 scripts （Ubuntu 上是 dash），而 sh 在把参数交给 htmlnano 之前，会先自己展开 glob。 sh 不支持 globstar ， =**= 会被当作普通的 =*= ，于是模式实际等价于 =public/*/*.html= ：
+
+#+begin_src shell
+  $ echo public/**/*.html
+  public/about/index.html public/posts/2019-12-01-org-publish-html.html ...
+#+end_src
+
+只匹配恰好位于一级子目录下的 HTML ，而根目录的 =public/index.html= 和 =public/404.html= 对应的是 =public/*.html= ，自然匹配不到。等 shell 展开完成后， htmlnano 拿到的已经是一串具体的文件路径，它自带的 glob 逻辑根本没机会执行。
+
+那为什么本地 Windows 没问题呢？因为 npm 在 Windows 上是用 cmd.exe 执行 scripts 的，而 cmd 不做 glob 展开， =public/**/*.html= 会原样传给 htmlnano ，由它的 CLI 内部用 tinyglobby 展开，此时 =**= 的语义是匹配零层或多层目录，根目录文件也能匹配到。
+
+| 环境 | 执行 shell | glob 由谁展开 | =**= 语义 | 根目录文件 |
+|------+-----------+---------------+----------+-----------|
+| Windows | cmd.exe | htmlnano（tinyglobby） | 零层或多层 | 匹配 |
+| GitHub Actions（Ubuntu） | sh（dash） | shell 先展开 | 退化为 =*= | 不匹配 |
+
+修复方法很简单，给 glob 加上引号，让它原样传给 htmlnano 自己展开：
+
+#+begin_src json
+  "minify-html": "htmlnano \"public/**/*.html\" --in-place -c htmlnanorc.json"
+#+end_src
+
+注意要用双引号而不是单引号，单引号在 Linux 下没问题，但 Windows 的 cmd 不认单引号，会把引号当成路径的一部分。 htmlnano 的 README 中也专门提示了这一点：
+
+#+begin_quote
+Multiple files / globs (quote globs so htmlnano expands them itself)
+#+end_quote
+
+顺带一提，即使在 bash 中， globstar 也需要用 =shopt -s globstar= 显式开启才生效，而 npm scripts 走的是 sh ，这条路走不通。所以凡是 npm scripts 里写的 glob ，最好都加上引号，交给工具自己展开，这样在各个平台上的行为才一致。
