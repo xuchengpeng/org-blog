@@ -8,7 +8,7 @@
 <script defer src="/pagefind/pagefind-component-ui.js"></script>
 
 <div class="search-ui">
-  <pagefind-input></pagefind-input>
+  <pagefind-input autofocus></pagefind-input>
   <pagefind-summary></pagefind-summary>
   <pagefind-results></pagefind-results>
   <pagefind-keyboard-hints></pagefind-keyboard-hints>
