@@ -1,0 +1,26 @@
+org/css/style.css
+  s_8fc90ba18d0baf::t_f6699719a1eda0 166-168,174-181
+  s_8fc90ba18d0baf::t_ab12360815bcd5 315
+  s_8fc90ba18d0baf::t_2de11c7d810dd2 103-113
+  s_8fc90ba18d0baf::t_ce73cd74cc4114 847
+  s_8fc90ba18d0baf::t_6f203a448ff209 637-638
+  s_8fc90ba18d0baf::t_225ce2c3e00a3d 131
+  s_8fc90ba18d0baf::t_4919ea0015e071 146,155
+  s_8fc90ba18d0baf::t_b5030462d513b8 182,366
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.70.1",
+  "base_commit_sha": "873c45f15b6b94f59a387faa951afe778ac13a48",
+  "prompts": {},
+  "sessions": {
+    "s_8fc90ba18d0baf": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d834352e9ffeRYaaDh16rUlevS",
+        "model": "GLM-5.3"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
