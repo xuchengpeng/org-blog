@@ -1,0 +1,33 @@
+org/css/style.css
+  s_8fc90ba18d0baf::t_6460dc668b9527 645
+  s_8fc90ba18d0baf::t_6db64a4f133076 854
+  s_8fc90ba18d0baf::t_0aa752b9f66996 865
+  s_8fc90ba18d0baf::t_62871b91f683d4 111,121
+  s_8fc90ba18d0baf::t_66d498b7778049 112-117,120
+  s_8fc90ba18d0baf::t_3db34fc700edfb 644
+  s_8fc90ba18d0baf::t_4919ea0015e071 154,163
+  s_8fc90ba18d0baf::t_2169e9f39086a4 119
+  s_8fc90ba18d0baf::t_225ce2c3e00a3d 139
+  s_8fc90ba18d0baf::t_2de11c7d810dd2 103-110
+  s_8fc90ba18d0baf::t_49cdf99bf318fc 118
+  s_8fc90ba18d0baf::t_b5030462d513b8 190,374
+  s_8fc90ba18d0baf::t_f6699719a1eda0 174-176,182-189
+  s_8fc90ba18d0baf::t_ab12360815bcd5 323
+  s_8fc90ba18d0baf::t_e0d5fd1abeb44f 852
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.90.1",
+  "base_commit_sha": "225296a319055c0eed2397fac9ac4e2a4aa6c38b",
+  "prompts": {},
+  "sessions": {
+    "s_8fc90ba18d0baf": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d834352e9ffeRYaaDh16rUlevS",
+        "model": "GLM-5.3"
+      },
+      "human_author": null
+    }
+  }
+}
