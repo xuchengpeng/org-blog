@@ -1,0 +1,19 @@
+org/search/index.org
+  s_0fc79a2b8ec97a::t_073556a3525271 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.70.1",
+  "base_commit_sha": "20653bc71c1f572d064be9195f9b10813ba36e20",
+  "prompts": {},
+  "sessions": {
+    "s_0fc79a2b8ec97a": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_da6582df1ffeNRUvOG3bW0LAZo",
+        "model": "GLM-5.3"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
