@@ -1,0 +1,29 @@
+org/posts/2026-11-16-linux-dev-null.org
+  s_8ec6949f3ec580::t_9fac1f5ddc40a8 3
+org/posts/2026-12-12-emacs-standard-and-default-value.org
+  s_8ec6949f3ec580::t_3f7451f7e02fde 3
+org/posts/2026-11-24-luxun-nahan.org
+  s_8ec6949f3ec580::t_1f2839c35e43cb 3
+org/posts/2026-12-10-use-pagefind-to-search-blog-site.org
+  s_8ec6949f3ec580::t_bd1698280b14ee 3
+org/posts/2026-12-07-wangxiaobo-lvmaoshuiguai.org
+  s_8ec6949f3ec580::t_a3274688ee1942 3
+org/posts/2026-12-15-quote-globs-in-npm-scripts.org
+  s_8ec6949f3ec580::t_c60cedd4fe045c 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.90.1",
+  "base_commit_sha": "ccf27e079bae15134004208ecca55131a8794fb2",
+  "prompts": {},
+  "sessions": {
+    "s_8ec6949f3ec580": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7e446dcfffemxVexp6gRn8Uqb",
+        "model": "DeepSeek-V4.1-Flash"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
