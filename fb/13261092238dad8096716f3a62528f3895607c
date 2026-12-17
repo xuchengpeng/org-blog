@@ -1,0 +1,20 @@
+org/css/style.css
+  s_8ec6949f3ec580::t_8d7ccfcb06f476 334-339,343,346-347
+  s_8ec6949f3ec580::t_2cc5e903e27834 340-342,344-345
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.90.1",
+  "base_commit_sha": "fb13261092238dad8096716f3a62528f3895607c",
+  "prompts": {},
+  "sessions": {
+    "s_8ec6949f3ec580": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7e446dcfffemxVexp6gRn8Uqb",
+        "model": "DeepSeek-V4.1-Flash"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
