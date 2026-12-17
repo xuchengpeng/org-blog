@@ -1,0 +1,19 @@
+org/posts/2026-12-10-use-pagefind-to-search-blog-site.org
+  s_0fc79a2b8ec97a::t_aed9e7b56fe5b0 19-132
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.90.1",
+  "base_commit_sha": "43da1f11650133c01df079bc0d0d9a09a65ad6f7",
+  "prompts": {},
+  "sessions": {
+    "s_0fc79a2b8ec97a": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_da6582df1ffeNRUvOG3bW0LAZo",
+        "model": "GLM-5.3"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
