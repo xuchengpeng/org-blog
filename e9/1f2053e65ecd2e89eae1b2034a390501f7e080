@@ -1,0 +1,37 @@
+publish.el
+  s_8ec6949f3ec580::t_b3ed7ea3d05f79 304-311
+org/css/style.css
+  s_8ec6949f3ec580::t_f620a80d254247 514-518
+  s_8ec6949f3ec580::t_01a4396e7d8dd9 1082
+  s_8fc90ba18d0baf::t_8aa8b0e50bbd41 1034
+  s_8ec6949f3ec580::t_f73759a796f498 1061
+  s_8ec6949f3ec580::t_8713f1982e43aa 513,529,535-536
+  s_8ec6949f3ec580::t_2741f05c32e9ab 519-528,530-534
+  s_8ec6949f3ec580::t_46b9ecdbdb7e1f 1117
+  s_8ec6949f3ec580::t_6620521132540e 1050-1052,1054-1056,1058-1060,1062-1063,1065-1067,1069-1074,1076-1081,1083-1084,1086-1089,1091-1104,1106-1113,1115-1116,1118-1119,1121-1124,1127,1133-1149,1151-1157,1159-1174,1176-1180
+  s_8ec6949f3ec580::t_3092cc60612e52 511
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.90.1",
+  "base_commit_sha": "e91f2053e65ecd2e89eae1b2034a390501f7e080",
+  "prompts": {},
+  "sessions": {
+    "s_8ec6949f3ec580": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7e446dcfffemxVexp6gRn8Uqb",
+        "model": "DeepSeek-V4.1-Flash"
+      },
+      "human_author": null
+    },
+    "s_8fc90ba18d0baf": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d834352e9ffeRYaaDh16rUlevS",
+        "model": "GLM-5.3"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
