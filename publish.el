@@ -93,6 +93,68 @@ If `NAMED-ONLY` is non-nil, return nil."
 (advice-add #'org-export-get-reference :override #'+org-export-stable-ids-get-reference)
 (advice-add #'org-html--reference :override #'+org-html-stable-ids-reference)
 
+(defun +org-blog-html-escape (string)
+  "Escape STRING for use in HTML."
+  (replace-regexp-in-string
+   "[&<>\"']"
+   (lambda (match)
+     (pcase match
+       ("&" "&amp;")
+       ("<" "&lt;")
+       (">" "&gt;")
+       ("\"" "&quot;")
+       ("'" "&#39;")))
+   (or string "")))
+
+(defun +org-blog-post-url (post)
+  "Return the public URL for POST."
+  (plist-get post :url))
+
+(defun +org-blog-tag-url (tag)
+  "Return the public URL for TAG."
+  (format "/tags/%s.html" (+org-html-stable-ids-to-kebab-case tag)))
+
+(defun +org-blog-post-entry (post)
+  "Return an HTML string for POST as a post entry."
+  (let* ((title (plist-get post :title))
+         (date (plist-get post :date))
+         (description (plist-get post :description))
+         (tags (plist-get post :tags))
+         (url (+org-blog-html-escape (+org-blog-post-url post)))
+         (tags-html
+          (mapconcat
+           (lambda (tag)
+             (format "<a class=\"post-entry-tag\" href=\"%s\">#%s</a>"
+                     (+org-blog-html-escape (+org-blog-tag-url tag))
+                     (+org-blog-html-escape tag)))
+           tags
+           "\n")))
+    (concat
+     "<div class=\"post-entry\">\n"
+     (format "<h3 class=\"post-entry-title\"><a href=\"%s\">%s</a></h3>\n"
+             url
+             (+org-blog-html-escape title))
+     "<div class=\"post-entry-meta\">\n"
+     (format "<time class=\"post-entry-date\" datetime=\"%s\">%s</time>\n"
+             (format-time-string "%Y-%m-%d" date)
+             (format-time-string "%b %d, %Y" date))
+     (if (org-string-nw-p tags-html)
+         (format "<span class=\"post-entry-tags\">\n%s\n</span>\n" tags-html)
+       "")
+     "</div>\n"
+     (format "<p class=\"post-entry-summary\">%s</p>\n"
+             (+org-blog-html-escape description))
+     "</div>\n")))
+
+(defun +org-blog-post-entries (posts)
+  "Return an Org export block containing POSTS as post entries."
+  (concat
+   "#+begin_export html\n"
+   "<div class=\"post-entries\">\n"
+   (mapconcat #'+org-blog-post-entry posts "\n")
+   "</div>\n"
+   "#+end_export\n"))
+
 (defun +org-blog-pages-prepare (project)
   "Generate posts and tags page for all posts.
 
@@ -112,7 +174,7 @@ PROJECT is the property list of the project being prepared."
                                             (org-publish-find-property file :filetags pages-project))
                                            '("Untagged"))
                                  :description (or (org-publish-find-property file :description pages-project 'html) "")
-                                 :file file
+                                 :url (format "/%s.html" (file-name-sans-extension (file-relative-name file base-dir)))
                                  :date (org-publish-find-date file pages-project)
                                  :title (org-publish-find-title file pages-project))))
                        (directory-files-recursively posts-dir "\\.org$"))
@@ -125,11 +187,7 @@ PROJECT is the property list of the project being prepared."
         (push post (gethash year y-table))))
     (message "Generating recent posts")
     (with-temp-file (expand-file-name "recent-posts.inc" base-dir)
-      (dolist (post (seq-take (reverse posts) 10))
-        (insert (format "- %s [[file:%s][%s]]\n"
-                        (format-time-string "%b %d, %Y" (plist-get post :date))
-                        (file-relative-name (plist-get post :file) base-dir)
-                        (plist-get post :title)))))
+      (insert (+org-blog-post-entries (seq-take (reverse posts) 10))))
     (message "Generating posts page")
     (with-temp-file posts-page
       (insert "#+TITLE: Posts\n"
@@ -137,11 +195,8 @@ PROJECT is the property list of the project being prepared."
               "#+PAGEFIND_IGNORE: t\n\n")
       (dolist (year (sort (hash-table-keys y-table) #'string>))
         (insert (format "\n* %s\n\n" year))
-        (dolist (post (gethash year y-table))
-          (insert (format "- %s [[file:%s][%s]]\n"
-                          (format-time-string "%b %d, %Y" (plist-get post :date))
-                          (file-relative-name (plist-get post :file) posts-dir)
-                          (plist-get post :title))))))
+        (insert (+org-blog-post-entries (gethash year y-table)))
+        (insert "\n")))
     (message "Generating tags page")
     (dolist (tag (hash-table-keys t-table))
       (with-temp-file (expand-file-name
@@ -150,20 +205,20 @@ PROJECT is the property list of the project being prepared."
         (insert "#+TITLE: Tag: " tag "\n"
                 "#+OPTIONS: toc:nil date:nil\n"
                 "#+PAGEFIND_IGNORE: t\n\n")
-        (dolist (post (gethash tag t-table))
-          (insert (format "- %s [[file:%s][%s]]\n"
-                          (format-time-string "%b %d, %Y" (plist-get post :date))
-                          (file-relative-name (plist-get post :file) tags-dir)
-                          (plist-get post :title))))))
+        (insert (+org-blog-post-entries (gethash tag t-table)))))
     (with-temp-file (expand-file-name "index.org" tags-dir)
       (insert "#+TITLE: Tags\n"
               "#+OPTIONS: toc:nil date:nil\n"
-              "#+PAGEFIND_IGNORE: t\n\n")
+              "#+PAGEFIND_IGNORE: t\n\n"
+              "#+begin_export html\n"
+              "<div class=\"tag-list\">\n")
       (dolist (tag (sort (hash-table-keys t-table) #'string<))
-        (insert (format "- [[file:%s][%s]] /%d/\n"
-                        (format "%s.org" (+org-html-stable-ids-to-kebab-case tag))
-                        tag
-                        (length (gethash tag t-table))))))))
+        (insert (format "<a class=\"tag-item\" href=\"%s\">\n<span class=\"tag-name\">%s</span>\n<span class=\"tag-count\">%d</span>\n</a>\n"
+                        (+org-blog-html-escape (+org-blog-tag-url tag))
+                        (+org-blog-html-escape tag)
+                        (length (gethash tag t-table)))))
+      (insert "</div>\n"
+              "#+end_export\n"))))
 
 (defun +org-blog-file-contents (file)
   (with-temp-buffer
