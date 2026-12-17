@@ -331,9 +331,20 @@ pre {
 
 .article blockquote {
   margin: 1em 0;
-  padding-inline-start: 1em;
-  border-inline-start: 3px solid rgb(var(--secondary));
-  font-style: italic;
+  padding: 0.75em 1em;
+  border-inline-start: 3px solid rgba(var(--link), 0.45);
+  border-radius: 0 calc(var(--radius) * 2) calc(var(--radius) * 2) 0;
+  background: rgba(var(--code-bg), 0.6);
+  color: rgb(var(--content));
+  font-style: normal;
+
+  & > :first-child {
+    margin-block-start: 0;
+  }
+
+  & > :last-child {
+    margin-block-end: 0;
+  }
 }
 
 .article {
