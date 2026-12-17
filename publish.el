@@ -124,7 +124,7 @@ If `NAMED-ONLY` is non-nil, return nil."
          (tags-html
           (mapconcat
            (lambda (tag)
-             (format "<a class=\"post-entry-tag\" href=\"%s\">#%s</a>"
+             (format "<a class=\"post-entry-tag\" href=\"%s\">%s</a>"
                      (+org-blog-html-escape (+org-blog-tag-url tag))
                      (+org-blog-html-escape tag)))
            tags
@@ -303,7 +303,7 @@ holding export options."
                          (when-let* ((tags (plist-get info :filetags)))
                            (mapconcat
                             #'(lambda (key)
-                                (format "<a href=\"/tags/%s.html\">#%s</a>\n"
+                                (format "<a href=\"/tags/%s.html\">%s</a>\n"
                                         (+org-html-stable-ids-to-kebab-case key)
                                         key))
                             tags)))))
