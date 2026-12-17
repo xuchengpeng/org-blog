@@ -1,0 +1,19 @@
+org/posts/2026-12-17-pagefind-autofocus-attribute-not-working.org
+  s_0fc79a2b8ec97a::t_19162a68be79e3 1-67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.90.1",
+  "base_commit_sha": "85b758b20c80b7a40ed9ee595f0cf96cfffac0d0",
+  "prompts": {},
+  "sessions": {
+    "s_0fc79a2b8ec97a": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_da6582df1ffeNRUvOG3bW0LAZo",
+        "model": "GLM-5.3"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
