@@ -1,0 +1,19 @@
+org/posts/2019-12-01-org-publish-html.org
+  s_8ec6949f3ec580::t_35185fbfe38e5b 88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.90.1",
+  "base_commit_sha": "9cc7aeea95ef5d2734d9ea845cc93c29b3625ad4",
+  "prompts": {},
+  "sessions": {
+    "s_8ec6949f3ec580": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7e446dcfffemxVexp6gRn8Uqb",
+        "model": "DeepSeek-V4.1-Flash"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
