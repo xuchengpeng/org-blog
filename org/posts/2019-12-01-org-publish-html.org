@@ -85,7 +85,7 @@ Then run =org-publish-project= to generate html files to =~/blog/public= folder.
 
 * Update
 
-- 2026-12-17 现代化文章列表、Tags 页面、details 和 TOC 样式；支持 posts 子目录文章 URL 生成；为 2026 年缺失 description 的文章补全摘要。
+- 2026-12-17 现代化文章列表、Tags 页面、blockquote、details 和 TOC 样式；支持 posts 子目录文章 URL 生成；为 2026 年缺失 description 的文章补全摘要。
 - 2026-12-14 目录导出时使用 nav 元素包裹，这样整个目录在 Pagefind 索引时会被忽略。
 - 2026-12-09 使用 [[https://pagefind.app/][Pagefind]][fn:pagefind] 实现博客搜索，替换 Fuse.js；支持全文搜索和中文分词。
 - 2026-11-13 增加 sidenote[fn:sidenote] 到文章右侧；更新文章目录生成的样式，默认折叠关闭。
