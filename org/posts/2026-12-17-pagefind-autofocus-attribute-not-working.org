@@ -1,0 +1,67 @@
+#+TITLE: Pagefind 组件的 autofocus 属性为什么无效
+#+AUTHOR: Chuck
+#+DESCRIPTION: 分析 Pagefind component UI 中 pagefind-input 的 autofocus 属性无效的原因，以及当前的规避方法。
+#+FILETAGS: :Software:Web:
+#+DATE: <2026-12-17 Thu 17:23>
+#+LANGUAGE: zh
+
+博客的搜索页使用了 Pagefind 的 component UI，按照 [[https://pagefind.app/docs/components/input/][文档]] 给 =<pagefind-input autofocus>= 加上 autofocus 属性后，打开搜索页输入框却没有自动获得焦点。文档中明确写了该属性用于 /Focus input when page loads/ ，所以先检查了一下是不是用法有问题。
+
+一开始怀疑是脚本执行时机的问题：组件脚本是 =defer= 加载的，输入框由组件在脚本执行期间动态创建，如果浏览器处理 autofocus 候选元素的时机早于 =defer= 脚本执行，那这个属性就会失效。用 headless 浏览器实测了几种情况：
+
+| 场景 | 是否获焦 |
+|------+---------|
+| 静态 HTML 中的 =<input autofocus>= | 获焦 |
+| =defer= 脚本中创建 input，先设属性再插入 DOM | 获焦 |
+| =defer= 脚本中先插入 DOM，再设置属性 | 不获焦 |
+| =DOMContentLoaded= 事件中创建并插入 | 获焦 |
+
+所以并不是时机问题，只要元素插入 DOM 时属性已经存在，浏览器就能正常处理。而且 =pagefind-input= 组件在代码中也是先设置属性再插入的。
+
+那问题出在组件自己身上。对真实组件做了一点插桩，在 =connectedCallback= 执行时检查宿主元素：
+
+#+begin_src js
+  console.log(el.hasAttribute('autofocus')) // false
+#+end_src
+
+此时 =<pagefind-input>= 上的 autofocus 属性已经不存在了。但组件代码里并没有 =removeAttribute("autofocus")= 之类的调用，继续查看构建产物 =pagefind-component-ui.js= ，发现基类 =PagefindElement= 的构造函数里有这么一句：
+
+#+begin_src js
+  constructor() {
+    super();
+    this.autofocus = false;
+    // ...
+  }
+#+end_src
+
+问题的根源就在这里。 =autofocus= 是 =HTMLElement= 的反射（reflected）属性，这个 IDL 属性的 setter 会同步修改同名 attribute，也就是说：
+
+#+begin_src js
+  this.autofocus = false;
+  // 等价于
+  this.removeAttribute("autofocus");
+#+end_src
+
+自定义元素在 upgrade 时，构造函数会先于 =connectedCallback= 执行。组件在构造函数里把 =this.autofocus= 设为 false ，直接就把宿主 HTML 上写的 =autofocus= 属性给删掉了。之后 =connectedCallback= 调用 =init()= → =readAttributes()= ，里面用 =hasAttribute("autofocus")= 判断，读到的自然是 false ，组件内部的 input 也就不会设置 autofocus 属性，最终输入框不会获焦。
+
+这个行为带来几个后果：
+
+- 写 =<pagefind-input autofocus>= 和 =<pagefind-input autofocus="true">= 都一样无效，因为属性是被整个删除的，和属性值无关；
+- 初始化之后再手动 =setAttribute('autofocus', 'autofocus')= 也不可靠，布尔属性的 attribute 值在 =attributeChangedCallback= 中拿到的是空字符串，是 falsy ，赋值后依然不生效；
+- =pagefind-searchbox= 组件继承自同一个基类，存在同样的问题；
+- 官方 main 分支 TypeScript 源码中写的是类字段 =autofocus: boolean = false= ，编译后同样是构造函数中的赋值，所以最新代码仍然存在此问题。
+
+这是 Pagefind component UI 1.6.0 的一个 bug ，文档描述的行为和实际实现不一致，已向上游提交 [[https://github.com/Pagefind/pagefind/issues/1471][issue#1471]] 等待修复。
+
+目前可以采用的规避措施是去掉 autofocus 属性，在页面加载完成后显式调用 focus 。组件的输入框直接渲染在 light DOM 中（没有使用 shadow DOM），可以直接查询到：
+
+#+begin_src html
+  <pagefind-input></pagefind-input>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      document.querySelector('pagefind-input .pf-input')?.focus();
+    });
+  </script>
+#+end_src
+
+=DOMContentLoaded= 触发时 =defer= 脚本已经执行完，组件的渲染也是同步的，此时 =pagefind-input .pf-input= 已经存在。如果使用的是 =pagefind-searchbox= ，选择器换成 =.pf-searchbox-input= 即可。
