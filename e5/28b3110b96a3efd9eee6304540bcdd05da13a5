@@ -1,0 +1,19 @@
+org/css/style.css
+  s_8fc90ba18d0baf::t_ff746d802e4426 728
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.90.1",
+  "base_commit_sha": "e528b3110b96a3efd9eee6304540bcdd05da13a5",
+  "prompts": {},
+  "sessions": {
+    "s_8fc90ba18d0baf": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d834352e9ffeRYaaDh16rUlevS",
+        "model": "GLM-5.3"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
