@@ -301,12 +301,14 @@ holding export options."
                            (format "<span>%s</span>\n"
                                    (org-export-data (org-export-get-date info "%b %d, %Y") info)))
                          (when-let* ((tags (plist-get info :filetags)))
-                           (mapconcat
-                            #'(lambda (key)
-                                (format "<a href=\"/tags/%s.html\">%s</a>\n"
-                                        (+org-html-stable-ids-to-kebab-case key)
-                                        key))
-                            tags)))))
+                           (format "<span class=\"article-tags\">\n%s\n</span>\n"
+                                   (mapconcat
+                                    #'(lambda (key)
+                                        (format "<a href=\"/tags/%s.html\">%s</a>"
+                                                (+org-html-stable-ids-to-kebab-case key)
+                                                key))
+                                    tags
+                                    "\n"))))))
         (when (org-string-nw-p meta)
           (format "<div class=\"article-meta\">%s</div>\n" meta)))
       "</div>\n"))
