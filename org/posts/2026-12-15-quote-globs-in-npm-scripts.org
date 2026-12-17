@@ -1,5 +1,6 @@
 #+TITLE: npm scripts 中的 glob 要加引号
 #+AUTHOR: Chuck
+#+DESCRIPTION: 解释 npm scripts 中的 glob 为何要加引号，避免 Linux sh 提前展开导致匹配结果不一致。
 #+FILETAGS: :Software:Web:
 #+DATE: <2026-12-15 Tue 15:28>
 #+LANGUAGE: zh

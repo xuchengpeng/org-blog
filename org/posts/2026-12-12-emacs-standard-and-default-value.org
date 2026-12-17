@@ -1,5 +1,6 @@
 #+TITLE: Emacs 的标准值和默认值
 #+AUTHOR: Chuck
+#+DESCRIPTION: 区分 Emacs Lisp 中 standard-value 变量属性与 default-value 函数的含义和差异。
 #+FILETAGS: :Emacs:
 #+DATE: <2026-12-12 Sat 14:53>
 #+LANGUAGE: zh

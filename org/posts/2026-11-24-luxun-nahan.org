@@ -1,5 +1,6 @@
 #+TITLE: 鲁迅《呐喊》
 #+AUTHOR: Chuck
+#+DESCRIPTION: 鲁迅《呐喊》读书笔记：摘录《狂人日记》《孔乙己》《故乡》《阿Q正传》《社戏》片段与解读。
 #+FILETAGS: :Reading:
 #+DATE: <2026-11-24 Tue 08:11>
 #+LANGUAGE: zh

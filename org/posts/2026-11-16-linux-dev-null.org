@@ -1,5 +1,6 @@
 #+TITLE: Linux /dev/null
 #+AUTHOR: Chuck
+#+DESCRIPTION: 介绍 Linux /dev/null 设备以及常见标准输出、标准错误重定向写法的含义。
 #+FILETAGS: :Linux:
 #+DATE: <2026-11-16 Mon 16:17>
 #+LANGUAGE: zh

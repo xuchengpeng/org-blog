@@ -1,5 +1,6 @@
 #+TITLE: 使用 Pagefind 搜索博客站点
 #+AUTHOR: Chuck
+#+DESCRIPTION: 使用 Pagefind 替换 Fuse.js 实现博客静态站点的全文搜索，并记录集成与改造过程。
 #+FILETAGS: :Software:Web:
 #+DATE: <2026-12-10 Thu 09:37>
 #+LANGUAGE: zh

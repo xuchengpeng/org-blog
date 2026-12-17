@@ -1,5 +1,6 @@
 #+TITLE: 王小波《绿毛水怪》
 #+AUTHOR: Chuck
+#+DESCRIPTION: 王小波《绿毛水怪》读书笔记：收录《绿毛水怪》《战福》《歌仙》《地久天长》等篇目的摘录与解读。
 #+FILETAGS: :Reading:
 #+DATE: <2026-12-07 Mon 08:00>
 #+LANGUAGE: zh
