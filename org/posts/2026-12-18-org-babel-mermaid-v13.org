@@ -1,0 +1,99 @@
+#+TITLE: Org Babel 集成 Mermaid v13 CLI
+#+AUTHOR: Chuck
+#+DESCRIPTION: Mermaid v13 自带 mermaid 命令，可以直接渲染 SVG 和 ASCII 图表；介绍如何用它替代 mmdc，并在 Org Babel 中通过 Frontmatter 配置图表。
+#+FILETAGS: :Emacs:Org:
+#+DATE: <2026-12-18 Fri 16:35>
+#+LANGUAGE: zh
+
+之前在 [[file:2026-10-09-org-babel-mermaid.org][Org Babel + Mermaid]] 中使用的是 =@mermaid-js/mermaid-cli= 提供的 =mmdc= 命令。Mermaid v13 开始自带 =mermaid= 命令，不再需要 Puppeteer 和 Chrome，直接从标准输入读取图表并把结果写到标准输出。
+
+* 安装
+
+全局安装 Mermaid：
+
+#+begin_src bash
+  npm install -g mermaid
+#+end_src
+
+安装后确认命令可用：
+
+#+begin_src bash
+  mermaid --version
+#+end_src
+
+注意：Mermaid v12 的 npm 包本身没有 =bin= 入口，不提供 =mermaid= 命令，只能继续使用 =@mermaid-js/mermaid-cli= 的 =mmdc= 。v13 开始才提供 =mermaid= 命令。
+
+* v13 CLI 的变化
+
+渲染图表的基本命令是：
+
+#+begin_src bash
+  printf 'flowchart LR\n  A --> B\n' | mermaid render - --format svg > diagram.svg
+#+end_src
+
+主要变化：
+
+- 支持 =svg= 和 =ascii= 两种输出格式，默认必须显式指定 =--format= 。
+- 结果只写入标准输出， =mermaid render= 没有 =-o= / =--output= 选项； =font-table= 子命令才有 =-o= 。
+- 不再支持 =--theme= 、 =--backgroundColor= 、 =--scale= 、 =--puppeteerConfigFile= 以及 PNG、PDF 导出。
+- =ascii= 格式提供 =--charset= 、 =--color= 、 =--width= 等终端显示选项。
+- Mermaid 的配置通过 Frontmatter Config 完成。
+
+* 改造 ob-mermaid
+
+=ob-mermaid= 现在调用 =mermaid render - --format <format>= ，并把标准输出重定向到 =:file= 指定的文件。支持的头参数：
+
+| 参数 | 说明 |
+|------+------|
+| =:file= | 输出文件名，必填 |
+| =:format= | 输出格式， =svg= （默认）或 =ascii= |
+| =:charset= | ASCII 输出的字符集， =unicode= 或 =ascii= |
+| =:color= | ASCII 输出的终端颜色， =never= 、 =auto= 或 =always= |
+| =:width= | ASCII 输出的宽度，数字或 =auto= |
+| =:cmdline= | 追加的原始命令行参数 |
+
+加载方式：
+
+#+begin_src emacs-lisp
+  (with-eval-after-load 'org
+    (org-babel-do-load-languages
+     'org-babel-load-languages
+     '((mermaid . t))))
+#+end_src
+
+如果 =mermaid= 不在 PATH 中，可以设置 =ob-mermaid-cli-path= ：
+
+#+begin_src emacs-lisp
+  (setq ob-mermaid-cli-path "/path/to/mermaid")
+#+end_src
+
+* 使用 Frontmatter Config
+
+Mermaid 的配置直接写在图表开头的 Frontmatter 中：
+
+#+begin_src org
+  ,#+begin_src mermaid :file mermaid-v13-example.svg
+  ---
+  title: Order Pipeline
+  config:
+    theme: neutral
+    flowchart:
+      curve: monotoneX
+  ---
+  flowchart LR
+      Cart --> Validate --> Charge --> Ship
+  ,#+end_src
+#+end_src
+
+也可以生成 ASCII 图表：
+
+#+begin_src org
+  ,#+begin_src mermaid :file pipeline.txt :format ascii :charset ascii :color never :width 60
+    flowchart LR
+        Cart --> Validate --> Charge --> Ship
+  ,#+end_src
+#+end_src
+
+* 总结
+
+Mermaid v13 的 =mermaid= 命令更轻量，不再依赖浏览器，适合在 Org Babel 中快速渲染 SVG 图表。升级到 v13 后，原来的 =:theme= 、 =:mermaid-config-file= 、缩放和背景色等参数不再使用，统一改为图表内的 Frontmatter Config；输出格式则限制为 SVG 和 ASCII。
