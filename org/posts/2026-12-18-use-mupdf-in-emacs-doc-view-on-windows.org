@@ -1,0 +1,93 @@
+#+TITLE: 在 Windows Emacs 中使用 MuPDF 查看 PDF 和 EPUB
+#+AUTHOR: Chuck
+#+DESCRIPTION: 在 Windows 上配置 Emacs doc-view 使用 MuPDF 的 mutool 渲染 PDF 和 EPUB，比较 Ghostscript 与 MuPDF，分辨率的推荐设置。
+#+FILETAGS: :Emacs:Windows:Software:
+#+DATE: <2026-12-18 Fri 11:16>
+#+LANGUAGE: zh
+
+Emacs 的 =doc-view= 默认使用 Ghostscript 把 PDF 转成 PNG 再显示，不仅速度一般，而且无法处理 EPUB。MuPDF 自带的 =mutool= 更轻量，渲染 PDF 更快，同时也能直接渲染 EPUB，适合在 Windows 上作为 =doc-view= 的后端。
+
+* 安装 MuPDF
+
+从 [[https://mupdf.com/][mupdf.com]] 下载 Windows 安装包，安装后确认目录中有 =mutool.exe= 。MuPDF 默认不会把 =mutool= 加入 PATH ，可以在终端中验证：
+
+#+begin_src powershell
+  mutool -v
+#+end_src
+
+在 Arch Linux 上使用的话，直接使用命令安装即可：
+
+#+begin_src shell
+  sudo pacman -S mupdf mupdf-tools
+#+end_src
+
+* 配置 doc-view
+
+Emacs 29 起 =doc-view= 支持切换 PDF 转 PNG 的转换函数，把后端改为 MuPDF：
+
+#+begin_src emacs-lisp
+  ;; 安装了 mutool 后默认就会设置以下两个选项
+  (setq doc-view-pdfdraw-program "mutool"
+        doc-view-pdf->png-converter-function 'doc-view-pdf->png-converter-mupdf)
+
+  ;; 可选：提高渲染清晰度
+  (setq doc-view-resolution 200)
+#+end_src
+
+重启 Emacs 后直接打开 PDF 即可。新版 Emacs 的 =doc-view= 已经支持 EPUB ，使用同一个 MuPDF 转换器；如果打开 =.epub= 文件没有自动进入 =doc-view-mode= ，可以手动执行 =M-x doc-view-mode= ，或者加入：
+
+#+begin_src emacs-lisp
+  (add-to-list 'auto-mode-alist '("\\.epub\\'" . doc-view-mode))
+#+end_src
+
+=doc-view= 的工作方式是把每一页渲染成 PNG 缓存起来，因此转换器只负责把页面转成图片。首次打开会稍慢，之后翻页直接读取缓存。修改分辨率或转换器后，需要删除缓存或重新打开文件才会重新生成图片。
+
+* Ghostscript 和 MuPDF 怎么选
+
+| 特性 | Ghostscript | MuPDF |
+|------+-------------+-------|
+| 速度与体积 | 较慢、体积大 | 较快、轻量 |
+| 格式支持 | PDF、PS、XPS 等 | PDF、EPUB、XPS、CBZ 等 |
+| EPUB | 不支持 | 支持 |
+| 兼容性 | 成熟，适合复杂印刷 PDF | 现代 PDF 表现很好 |
+| Emacs 集成 | 默认后端 | Emacs 29+ 内置转换函数 |
+
+日常在 Emacs 中看 PDF 和 EPUB ，MuPDF 更合适；只有遇到 MuPDF 渲染异常的旧式 PostScript 或复杂印刷文档时，再切回 Ghostscript：
+
+#+begin_src emacs-lisp
+  (setq doc-view-pdf->png-converter-function 'doc-view-pdf->png-converter-ghostscript)
+#+end_src
+
+两者都是 AGPL 许可，商业分发时需要注意许可证要求。
+
+* 分辨率应该设置多少
+
+=doc-view-resolution= 的单位是 DPI ，作为 =-r= 参数传给 =mutool draw= ，并不是直接指定图片的像素宽高。实际像素由页面物理尺寸决定：
+
+#+begin_src text
+  像素 = 页面尺寸(英寸) × DPI
+#+end_src
+
+PDF 页面通常以 point 为单位，1 inch = 72 pt ，所以 DPI 为 150 时，每个 point 会被渲染成约 2.08 像素。以 A4（595×842 pt）为例：
+
+| DPI | 生成图片尺寸（A4） |
+|-----+--------------------|
+| 100 | 约 827×1169 px |
+| 150 | 约 1240×1754 px |
+| 200 | 约 1654×2339 px |
+
+在 2560×1440 屏幕上，可以从 150 DPI 起步：
+
+- Windows 显示缩放 100% ：设置为 150 ，经常放大页面或铺满宽度时可以用 200 ；
+- 显示缩放 125%–150% ：可以设置为 180–250 ，避免图片被系统放大后发虚；
+- 配合 =doc-view-fit-page-to-window= 或 =doc-view-fit-width-to-window= 使用时，高分辨率图片会缩放显示，文字通常更清晰。
+
+如果按窗口适配后文字仍然模糊，就把 =doc-view-resolution= 提高到 200 或 250 ；如果转换速度和缓存体积明显变大，再调回 150 。EPUB 同理，150–200 一般已经足够。
+
+而且，如果你的 Emacs 在构建时启用了 SVG 支持，那么在使用 MuPDF 作为 PDF 文件的转换器时，doc-view 可以生成 SVG 文件。这通常会使图像更清晰（尤其是在缩放时），并且可以通过新增的用户选项 =doc-view-svg-background= 和 =doc-view-svg-foreground= 自定义页面的背景色和前景色。
+
+* 常见问题
+
+- 报错 =Searching for program: No such file or directory, mutool= ：检查 =mutool.exe= 是否在 =exec-path= 或 PATH 中，修改后重启 Emacs 。
+- 页面模糊：提高 =doc-view-resolution= ，并清除旧缓存后重新打开文件。
+- EPUB 打不开：确认 Emacs 版本支持 EPUB 的 =doc-view= 转换；旧版本可以使用 =nov.el= 阅读 EPUB 。
