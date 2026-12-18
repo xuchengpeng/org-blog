@@ -1,0 +1,20 @@
+org/posts/2026-12-18-use-mupdf-in-emacs-doc-view-on-windows.org
+  s_dc5892db25ae99::t_48655ecf4937b3 1-90
+  s_dc5892db25ae99::t_48187a762ed50d 91-93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.90.1",
+  "base_commit_sha": "a60bd5edf0f4f53aa97a8ac0c36a997e8d2d8818",
+  "prompts": {},
+  "sessions": {
+    "s_dc5892db25ae99": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d78fc48ccffe4A5F0WaXaL7bjs",
+        "model": "DeepSeek-V4.1-Flash"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
