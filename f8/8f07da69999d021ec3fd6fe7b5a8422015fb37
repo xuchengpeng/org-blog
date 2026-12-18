@@ -1,0 +1,14 @@
+org/posts/dostoevsky_poor_folk.svg
+  h_76dde7977e1f21 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.90.1",
+  "base_commit_sha": "f88f07da69999d021ec3fd6fe7b5a8422015fb37",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
