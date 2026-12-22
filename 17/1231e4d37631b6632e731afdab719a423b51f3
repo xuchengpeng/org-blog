@@ -1,0 +1,25 @@
+org/css/style.css
+  s_8ec6949f3ec580::t_58ab5e5b01a2ac 853
+  s_8ec6949f3ec580::t_a8d4227fd79326 982
+  s_8ec6949f3ec580::t_ceb528d771b765 1057
+  s_8ec6949f3ec580::t_87f6f659d30f43 477
+  s_8ec6949f3ec580::t_bbdff980559779 585
+  s_8ec6949f3ec580::t_77fbda79e5d156 1010
+  s_8ec6949f3ec580::t_74c276b475b089 45,71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.90.1",
+  "base_commit_sha": "171231e4d37631b6632e731afdab719a423b51f3",
+  "prompts": {},
+  "sessions": {
+    "s_8ec6949f3ec580": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7e446dcfffemxVexp6gRn8Uqb",
+        "model": "DeepSeek-V4.1-Flash"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
