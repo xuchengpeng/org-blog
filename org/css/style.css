@@ -42,6 +42,7 @@
   --tertiary: 226, 232, 240;
   --content: 51, 65, 85;
   --code-bg: 248, 250, 252;
+  --hover: 241, 245, 249;
   --border: 203, 213, 225;
   --link: 37, 99, 235;
   --org-builtin: #d20f39;
@@ -67,6 +68,7 @@
   --tertiary: 100, 116, 139;
   --content: 203, 213, 225;
   --code-bg: 51, 65, 85;
+  --hover: 45, 58, 77;
   --border: 71, 85, 105;
   --link: 96, 165, 250;
   --org-builtin: #f38ba8;
@@ -472,7 +474,7 @@ pre {
   }
 
   & tbody tr:hover td {
-    background-color: rgb(var(--code-bg));
+    background-color: rgb(var(--hover));
   }
 
   & caption {
@@ -580,7 +582,7 @@ pre {
 
     &:hover {
       color: rgb(var(--link));
-      background: rgba(var(--code-bg), 0.7);
+      background: rgb(var(--hover));
     }
   }
 
@@ -848,7 +850,7 @@ mjx-container[jax="CHTML"][display="true"] {
   --pf-background: rgb(var(--theme));
   --pf-border: rgb(var(--border));
   --pf-border-focus: rgb(var(--link));
-  --pf-hover: rgb(var(--code-bg));
+  --pf-hover: rgb(var(--hover));
   --pf-mark: rgb(var(--link));
   --pf-border-radius: var(--radius);
   --pf-font: var(--font-sans);
@@ -977,7 +979,7 @@ mjx-container[jax="CHTML"][display="true"] {
 
     &:hover {
       color: rgb(var(--link));
-      background-color: rgba(var(--code-bg), 0.8);
+      background-color: rgb(var(--hover));
     }
   }
 
@@ -1005,7 +1007,7 @@ mjx-container[jax="CHTML"][display="true"] {
       background-color 0.15s ease;
     &:hover {
       color: rgb(var(--link));
-      background: rgba(var(--link), 0.08);
+      background: rgb(var(--hover));
     }
   }
 
@@ -1052,7 +1054,7 @@ mjx-container[jax="CHTML"][display="true"] {
   }
 
   &:hover {
-    background: rgba(var(--code-bg), 0.65);
+    background: rgb(var(--hover));
   }
 
   & > .post-entry-title {
