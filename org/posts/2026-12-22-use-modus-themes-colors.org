@@ -1,0 +1,80 @@
+#+TITLE: 博客主题配色改用 Modus Themes
+#+AUTHOR: Chuck
+#+DESCRIPTION: 将博客代码语法高亮从 Catppuccin 配色切换为 Modus Operandi 和 Modus Vivendi，并记录语义映射与对比度考量。
+#+FILETAGS: :Emacs:CSS:Themes:
+#+DATE: <2026-12-22 Tue 21:31>
+#+LANGUAGE: zh
+
+博客原来的配色是 Tailwind Slate 色阶加 Catppuccin Latte/Mocha 语法高亮。 Slate 的中性色和蓝色链接整体协调，但检查代码块对比度后，发现浅色模式下的语法高亮偏淡。
+
+在接近白色的代码块背景上，原来的一些颜色对比度只有大约 2.5–3.2:1，例如：
+
+- 类型和警告使用的黄色大约 2.5:1
+- 字符串使用的绿色大约 3.2:1
+- 常量和运算符使用的橙色、青色大约 2.7–2.9:1
+- 预处理和正则使用的粉色大约 2.5:1
+
+Catppuccin Latte 是柔和的粉彩风格，在白色背景上观感不错，但放到代码块这种需要快速分辨 token 的场景时，对比度确实有些不足。
+
+* 为什么选择 Modus Themes
+
+[[https://protesilaos.com/emacs/modus-themes][Modus Themes]] 是 Emacs 内置主题，设计目标之一就是高可读性和无障碍对比度，浅色为 Modus Operandi，深色为 Modus Vivendi。
+
+选择它主要有几个原因：
+
+- 语法高亮的语义划分清晰，关键字、字符串、类型、常量、注释等都有明确颜色
+- 浅色模式对比度明显高于原来的 Catppuccin Latte
+- 和博客现有的 Emacs/Org、等宽字体气质比较搭
+- 只替换 =--org-*= 语法变量，不用改动 Slate 中性色和蓝色链接，改动范围可控
+
+* 从 Modus 取色
+
+直接从 Emacs 31 自带的 Modus Themes 中读取 =font-lock-*= 和语义 face 的颜色，再映射到博客 CSS 中的 =--org-*= 变量。
+
+| CSS 变量 | Modus face | Operandi | Vivendi |
+|--------------------+-----------------------------------------+-----------+-----------|
+| =--org-builtin= | =font-lock-builtin-face= | =#8f0075= | =#f78fe7= |
+| =--org-comment= | =font-lock-comment-face= | =#595959= | =#989898= |
+| =--org-constant= | =font-lock-constant-face= | =#0000b0= | =#00bcff= |
+| =--org-doc= | =font-lock-doc-face= | =#2a5045= | =#9ac8e0= |
+| =--org-error= | =error= | =#a60000= | =#ff5f59= |
+| =--org-function= | =font-lock-function-name-face= | =#721045= | =#feacd0= |
+| =--org-keyword= | =font-lock-keyword-face= | =#531ab6= | =#b6a0ff= |
+| =--org-operator= | =font-lock-operator-face= | =#000000= | =#ffffff= |
+| =--org-preprocessor= | =font-lock-preprocessor-face= | =#a0132f= | =#ff7f86= |
+| =--org-string= | =font-lock-string-face= | =#3548cf= | =#79a8ff= |
+| =--org-type= | =font-lock-type-face= | =#005f5f= | =#6ae4b9= |
+| =--org-variable= | =font-lock-variable-name-face= | =#005e8b= | =#00d3d0= |
+| =--org-warning= | =warning= | =#884900= | =#fec43f= |
+| =--org-regex-backslash= | =font-lock-regexp-grouping-backslash= | =#721045= | =#feacd0= |
+| =--org-regex-construct= | =font-lock-regexp-grouping-construct= | =#00663f= | =#00c06f= |
+
+除了直接替换颜色，还顺带修正了两个语义映射：
+
+- CSS 属性 =.org-css-property= 使用 Modus 的 property/variable 色，而不是和关键字共用紫色
+- 正则分组中的反斜杠和结构分别使用各自的颜色，不再共用同一个值
+
+* 对比度检查
+
+以实际代码块背景重新计算 WCAG 对比度，浅色模式使用 Slate-50 =#f8fafc= 作为背景，替换后所有语法色都超过了 6.6:1，例如：
+
+- 字符串约 6.7:1
+- 类型约 7.2:1
+- 关键字约 9.2:1
+- 常量约 12.3:1
+- 注释约 6.7:1
+
+深色模式使用 Slate-700 =#334155= 作为代码块背景，大部分语法色在 4.2–6.9:1 之间。 Modus Vivendi 原本是按更深的背景设计的，所以在当前背景上注释和错误红会略低于 4.5:1；如果后续继续优化深色模式，可以把代码块背景压暗一档，或者单独微调这两个颜色。
+
+* 保持主色不变
+
+这次只调整语法高亮，不影响博客其他配色：
+
+- 亮暗主题背景、正文、次要文字、边框继续使用 Slate 色阶
+- 链接颜色继续使用蓝色
+- 悬停背景继续使用单独的 =--hover= 变量
+- 标签、文章列表、TOC、搜索组件都沿用现有的主题变量
+
+整体效果是：界面仍然保持原来克制的 Slate 中性色，但代码块在浅色模式下变得更清晰，关键字、字符串、类型之间的区分也更明确。
+
+配色不是简单把另一套主题的颜色复制过来就结束了，更重要的是结合自己的实际背景色做验证。 Modus 的语法语义和对比度基础很好，经过实际背景校准后，正好补上了原来浅色代码块可读性不足的问题。
