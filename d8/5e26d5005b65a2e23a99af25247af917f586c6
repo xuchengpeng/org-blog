@@ -1,0 +1,19 @@
+org/posts/2026-12-22-use-modus-themes-colors.org
+  s_8ec6949f3ec580::t_addb126218f12a 1-80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.90.1",
+  "base_commit_sha": "d85e26d5005b65a2e23a99af25247af917f586c6",
+  "prompts": {},
+  "sessions": {
+    "s_8ec6949f3ec580": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7e446dcfffemxVexp6gRn8Uqb",
+        "model": "DeepSeek-V4.1-Flash"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
