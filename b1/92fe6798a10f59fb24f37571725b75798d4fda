@@ -1,0 +1,14 @@
+.dir-locals.el
+  h_76dde7977e1f21 12-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.90.1",
+  "base_commit_sha": "b192fe6798a10f59fb24f37571725b75798d4fda",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
