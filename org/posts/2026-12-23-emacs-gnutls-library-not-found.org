@@ -1,0 +1,160 @@
+#+TITLE: Windows Emacs 启动报 GnuTLS library not found
+#+AUTHOR: Chuck
+#+DESCRIPTION: Emacs 启动时提示 GnuTLS library not found，但 libgnutls-30.dll 明明存在；通过检查 DLL 导入表找到缺失的 libleancrypto-1.9.dll 和 liblzo2-2.dll，并从 MSYS2 补齐依赖。
+#+FILETAGS: :Emacs:Windows:
+#+DATE: <2026-12-23 Wed 09:20>
+#+LANGUAGE: zh
+
+Windows 上的 Emacs 启动时报出一行：
+
+#+begin_example
+gnutls.c: [1] (Emacs) GnuTLS library not found
+#+end_example
+
+安装目录是 =D:\ProgramData\emacs= 。进入 =bin= 目录一看， =libgnutls-30.dll= 就在那里：
+
+#+begin_src powershell
+  ls D:\ProgramData\emacs\bin\libgnutls-30.dll
+#+end_src
+
+文件存在却仍然提示找不到库，通常不是「没有这个 DLL」，而是「这个 DLL 的依赖不完整」。Windows 上 Emacs 通过 =LoadLibrary= 动态加载 GnuTLS，只要加载链中任何一层失败，Emacs 对外都只会打印这句笼统的提示。
+
+* 先确认 Emacs 本身能不能用
+
+用批处理模式运行 Emacs，检查 GnuTLS 是否真的不可用：
+
+#+begin_src bash
+  "D:/ProgramData/emacs/bin/emacs.exe" --batch \
+    --eval '(princ (gnutls-available-p))'
+#+end_src
+
+输出 =nil= ，同时再次打印 =gnutls.c: [1] (Emacs) GnuTLS library not found= ，说明问题确实出在动态库加载阶段。
+
+* 检查 DLL 导入表
+
+用 =objdump= 查看 =libgnutls-30.dll= 依赖哪些 DLL：
+
+#+begin_src bash
+  objdump -p "D:/ProgramData/emacs/bin/libgnutls-30.dll" \
+    | grep "DLL Name:"
+#+end_src
+
+导入表里有一项：
+
+#+begin_example
+DLL Name: libleancrypto-1.9.dll
+#+end_example
+
+但 =D:\ProgramData\emacs\bin= 目录里没有这个文件。较新的 GnuTLS 使用 leancrypto 作为加密后端，所以即使 =libgnutls-30.dll= 本身打包进来了，只要漏掉 =libleancrypto-1.9.dll= ，整个库依然加载失败。
+
+为了确认是不是还有别的缺失依赖，可以遍历 =bin= 目录下所有 DLL 和 =emacs.exe= ，逐个比对导入表中的 DLL 是否存在于同目录：
+
+#+begin_src bash
+  cd "D:/ProgramData/emacs/bin"
+  for f in *.dll emacs.exe; do
+    for dep in $(objdump -p "$f" | grep "DLL Name:" \
+                   | sed 's/.*DLL Name: //' | tr -d '\r'); do
+      [ -e "$dep" ] || echo "$f -> $dep"
+    done
+  done
+#+end_src
+
+过滤掉 =KERNEL32.dll= 、 =USER32.dll= 、 =api-ms-win-*= 这类 Windows 系统自带 DLL 后，真正缺失的只有两个：
+
+- =libgnutls-30.dll -> libleancrypto-1.9.dll=
+- =libcairo-script-interpreter-2.dll -> liblzo2-2.dll=
+
+前者导致 GnuTLS 报错，后者会导致 Cairo 的脚本解释器组件不可用。
+
+* 从 MSYS2 补齐依赖
+
+这两个包都可以从 MSYS2 的 UCRT64 仓库获取：
+
+- [[https://mirror.download.org/msys2/mingw/ucrt64/][mirror.download.org/msys2/mingw/ucrt64/]]
+- 包名： =mingw-w64-ucrt-x86_64-leancrypto-1.9.1-1-any.pkg.tar.zst=
+- 包名： =mingw-w64-ucrt-x86_64-lzo2-2.10-3-any.pkg.tar.zst=
+
+下载后解压，把需要的 DLL 复制到 Emacs 的 =bin= 目录：
+
+#+begin_src bash
+  mkdir -p /tmp/emacs-dlls && cd /tmp/emacs-dlls
+  curl -sLO "https://mirror.download.org/msys2/mingw/ucrt64/mingw-w64-ucrt-x86_64-leancrypto-1.9.1-1-any.pkg.tar.zst"
+  curl -sLO "https://mirror.download.org/msys2/mingw/ucrt64/mingw-w64-ucrt-x86_64-lzo2-2.10-3-any.pkg.tar.zst"
+  tar --zstd -xf mingw-w64-ucrt-x86_64-leancrypto-1.9.1-1-any.pkg.tar.zst
+  tar --zstd -xf mingw-w64-ucrt-x86_64-lzo2-2.10-3-any.pkg.tar.zst
+  cp ucrt64/bin/libleancrypto-1.9.dll ucrt64/bin/liblzo2-2.dll \
+     "D:/ProgramData/emacs/bin/"
+#+end_src
+
+复制前可以先看一眼依赖和架构，确认是 64 位、并且它依赖的 =libgcc_s_seh-1.dll= 和 =libwinpthread-1.dll= 已经在 Emacs 的 =bin= 里：
+
+#+begin_src bash
+  objdump -p ucrt64/bin/libleancrypto-1.9.dll | grep "DLL Name:"
+  file ucrt64/bin/libleancrypto-1.9.dll
+#+end_src
+
+* 验证加载结果
+
+最直接的验证方式还是让 Emacs 自己加载：
+
+#+begin_src bash
+  "D:/ProgramData/emacs/bin/emacs.exe" --batch \
+    --eval '(princ (gnutls-available-p))'
+#+end_src
+
+不再出现 =GnuTLS library not found= ，并且返回了 GnuTLS 的功能列表，说明 =libgnutls-30.dll= 已经成功加载。
+
+也可以用 PowerShell 直接调用 =LoadLibrary= ，配合 =SetDllDirectory= 把搜索路径指向 Emacs 的 =bin= 目录，一次性验证所有相关 DLL：
+
+#+begin_src powershell
+  Add-Type @"
+  using System;
+  using System.Runtime.InteropServices;
+  public class L {
+    [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)]
+    public static extern IntPtr LoadLibrary(string p);
+    [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)]
+    public static extern bool SetDllDirectory(string p);
+    [DllImport("kernel32.dll")]
+    public static extern bool FreeLibrary(IntPtr h);
+  }
+  "@
+  $dir = 'D:\ProgramData\emacs\bin'
+  [L]::SetDllDirectory($dir) | Out-Null
+  foreach ($n in 'libgnutls-30.dll','libcairo-2.dll',
+                 'libcairo-gobject-2.dll','libcairo-script-interpreter-2.dll',
+                 'libpango-1.0-0.dll','libgdk_pixbuf-2.0-0.dll',
+                 'librsvg-2-2.dll','libharfbuzz-0.dll') {
+    $h = [L]::LoadLibrary((Join-Path $dir $n))
+    if ($h -eq [IntPtr]::Zero) {
+      Write-Output "$n FAIL err=$([Runtime.InteropServices.Marshal]::GetLastWin32Error())"
+    } else {
+      Write-Output "$n OK"
+      [L]::FreeLibrary($h) | Out-Null
+    }
+  }
+#+end_src
+
+修复后这些 DLL 都返回 =OK= 。
+
+* 关于 Cairo
+
+补上 =liblzo2-2.dll= 后，Cairo 相关的一批 DLL 都能正常加载了，包括：
+
+- =libcairo-2.dll=
+- =libcairo-gobject-2.dll=
+- =libcairo-script-interpreter-2.dll=
+- =libpango-1.0-0.dll=
+- =libgdk_pixbuf-2.0-0.dll=
+- =librsvg-2-2.dll=
+
+不过这个 Emacs 31.2 是原生 W32 GUI 构建， =system-configuration-features= 中没有 =CAIRO= ， =(cairo-version-string)= 也返回 =nil= ，说明 Emacs 本身并不使用 Cairo 后端绘制界面。这些 DLL 主要是 librsvg、图片显示等功能的依赖，补齐后依赖关系完整即可。
+
+* 小结
+
+排查 Windows 上「DLL 明明在却加载失败」这类问题，看错误信息本身往往没有帮助，关键是检查导入表：
+
+1. 用 =objdump -p= 查看目标 DLL 的直接依赖。
+2. 遍历目录确认哪些依赖文件缺失，注意过滤掉系统 DLL。
+3. 从对应工具链仓库（这里是 MSYS2 UCRT64）补齐缺失 DLL，并确认架构和传递依赖一致。
+4. 用 =LoadLibrary= 或程序自身的功能接口验证实际加载结果。
