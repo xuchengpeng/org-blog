@@ -1,0 +1,19 @@
+org/posts/2026-12-23-emacs-gnutls-library-not-found.org
+  s_3e48310abad4a5::t_6c383c730a3783 1-160
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.90.1",
+  "base_commit_sha": "320bb91a88a8777e4c5a838409b0ec71b1c2a89b",
+  "prompts": {},
+  "sessions": {
+    "s_3e48310abad4a5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d5f924667ffexf3VglWP2M42t2",
+        "model": "DeepSeek-V4.1-Flash"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
