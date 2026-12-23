@@ -9,4 +9,7 @@
                                     . ("tsc" "--lsp" "--stdio"))
                                    ((js-json-mode json-mode json-ts-mode jsonc-mode)
                                     . ("vscode-json-language-server" "--stdio"))
-                                   (org-mode . ("harper-ls" "--stdio")))))))
+                                   (org-mode . ("harper-ls" "--stdio"))))))
+ (org-mode . ((eglot-workspace-configuration
+               . (:harper-ls (:linters (:SpellCheck :json-false
+                                        :SentenceCapitalization :json-false)))))))
