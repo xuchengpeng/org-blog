@@ -1,0 +1,19 @@
+org/posts/2026-12-24-auto-purge-cloudflare-pages-cache.org
+  s_242ce9f59b85d7::t_c6c0cc5bd0b621 1-154
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.90.1",
+  "base_commit_sha": "77c159e7b9403daf2beebdcf62f5214615e9a455",
+  "prompts": {},
+  "sessions": {
+    "s_242ce9f59b85d7": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d5a80bacbffe73qrPAOdas2oY3",
+        "model": "DeepSeek-V4.1-Flash"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
