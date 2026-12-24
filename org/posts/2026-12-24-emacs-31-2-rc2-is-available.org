@@ -1,0 +1,7 @@
+#+TITLE: Emacs 31.2 RC2 is available
+#+AUTHOR: Chuck
+#+DESCRIPTION: The second release candidate for Emacs 31.2, the extensible text editor is now available.
+#+FILETAGS: :Emacs:
+#+DATE: <2026-12-24 Thu 08:20>
+
+[[https://lists.gnu.org/archive/html/emacs-devel/2026-12/msg00548.html][Emacs 31.2 RC2]] is available now, thanks to all developers. I have released [[https://github.com/xuchengpeng/build-emacs-windows/releases/tag/emacs-31.2-rc2][precompiled distributions]] for Windows.
