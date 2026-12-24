@@ -1,0 +1,24 @@
+org/posts/2026-12-24-jq-command-line-json-processor.org
+  s_242ce9f59b85d7::t_f3fcc08a87fe84 37
+  s_242ce9f59b85d7::t_7cc81072e0d73b 201
+  s_242ce9f59b85d7::t_2d3a19d6e09dd1 96
+  s_242ce9f59b85d7::t_cffea8dabb85a3 1-36,38-95,97-138,140-147,149-200
+  s_242ce9f59b85d7::t_7faf673ad46067 148
+  s_242ce9f59b85d7::t_1b90f9c83e909f 139
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.90.1",
+  "base_commit_sha": "e05bf8ac1543b930219637d825420f7770630f61",
+  "prompts": {},
+  "sessions": {
+    "s_242ce9f59b85d7": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d5a80bacbffe73qrPAOdas2oY3",
+        "model": "DeepSeek-V4.1-Flash"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
