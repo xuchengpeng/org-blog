@@ -1,7 +1,7 @@
 #+TITLE: 博客主题配色改用 Modus Themes
 #+AUTHOR: Chuck
 #+DESCRIPTION: 将博客代码语法高亮从 Catppuccin 配色切换为 Modus Operandi 和 Modus Vivendi，并记录语义映射与对比度考量。
-#+FILETAGS: :Emacs:CSS:Themes:
+#+FILETAGS: :CSS:Themes:
 #+DATE: <2026-12-22 Tue 21:31>
 #+LANGUAGE: zh
 

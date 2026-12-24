@@ -1,7 +1,7 @@
 #+TITLE: Cloudflare Pages 部署完成后自动清理 CDN 缓存
 #+AUTHOR: Chuck
 #+DESCRIPTION: Cloudflare Pages 本身没有部署完成后触发 Purge Cache 的内置能力，在 GitHub Actions 中轮询 Pages Deployments API，等生产部署成功后再调用 purge_cache 接口，并处理了旧部署误判、无需 push 时跳过等细节。
-#+FILETAGS: :Cloudflare:GitHub:
+#+FILETAGS: :Cloudflare:
 #+DATE: <2026-12-24 Thu 10:00>
 #+LANGUAGE: zh
 
