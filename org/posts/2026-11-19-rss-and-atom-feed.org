@@ -1,8 +1,9 @@
 #+TITLE: RSS 和 Atom Feed 订阅格式
 #+AUTHOR: Chuck
-#+DESCRIPTION: RSS 与 Atom 是最常见的两种基于 XML 的 Feed 订阅格式。
+#+DESCRIPTION: RSS 与 Atom 是最常见的两种基于 XML 的 Feed 订阅格式，并介绍如何在博客发布时生成 Atom Feed。
 #+FILETAGS: :Emacs:RSS:
 #+DATE: <2026-11-19 Thu 20:31>
+#+LANGUAGE: zh
 
 RSS 与 Atom 是最常见的两种基于 XML 的 Feed 订阅格式，用于向阅读器或聚合器推送网站的最新更新。两者核心目的相同，但标签结构、规范严谨程度和时间格式有所差异。
 
@@ -66,52 +67,72 @@ Atom 由 IETF 制定为正式标准，规范更严格，自带命名空间（ ~x
 
 之前的文章也介绍了如何[[file:2024-02-08-generate-rss-for-blog.org][为博客生成RSS]] ，其核心是解析已导出的 HTML 文件，再生成最终所需要的 XML 文件。
 
-当前博客在导出 Org 文件为 HTML 文件前， 在 ~:preparation-function~ 中已解析了所有的文章相关的信息[fn:preparation-function]，可以直接在这里生成 XML 文件，以下给出示例代码。
+当前博客在导出 Org 文件为 HTML 文件前， 在 =:preparation-function= 中已解析了所有的文章相关的信息[fn:preparation-function]，可以直接在这里生成 XML 文件。博客中的文章列表是 =:title= 、 =:date= 、 =:tags= 、 =:description= 、 =:url= 的 plist 列表，并且已按时间从旧到新排序，文章 URL 由 =+org-blog-post-url= 返回，转义也复用了 =+org-blog-html-escape= ，以下给出示例代码。
 
 #+begin_src emacs-lisp
   (defvar +org-blog-site-url "https://www.example.com"
     "Absolute URL of the published site, without trailing slash.")
 
-  (defvar +org-blog-title "Chuck's Blog"
+  (defvar +org-blog-site-title "Chuck's Blog"
     "Site title used in the Atom feed.")
 
-  (defun +org-blog-generate-atom-feed (posts base-dir)
-    "Generate an Atom 1.0 feed from POSTS into BASE-DIR.
+  (defconst +org-blog-feed-limit 20
+    "Maximum number of posts included in the Atom feed.")
+
+  (defun +org-blog-post-link (post)
+    "Return the absolute URL for POST."
+    (concat +org-blog-site-url (+org-blog-post-url post)))
+
+  (defun +org-blog-generate-atom-feed (posts pub-dir)
+    "Generate an Atom 1.0 feed from POSTS into PUB-DIR.
 
   POSTS is the post plist list built in `+org-blog-pages-prepare',
   sorted from oldest to newest.  Write `atom.xml' with the 20 most
   recent posts and return its file name."
-    (let* ((entries (reverse (seq-take (reverse posts) 20))) ; newest first
-           (feed-updated (plist-get (car entries) :date)))
-      (with-temp-file (expand-file-name "atom.xml" base-dir)
+    (let* ((entries (seq-take (reverse posts) +org-blog-feed-limit))
+           (feed-updated (plist-get (car entries) :date))
+           (file (expand-file-name "atom.xml" pub-dir)))
+      (make-directory pub-dir t)
+      (with-temp-file file
         (insert "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
                 "<feed xmlns=\"http://www.w3.org/2005/Atom\">\n"
-                (format "  <title>%s</title>\n" (xml-escape-string +org-blog-title))
+                (format "  <title>%s</title>\n" (+org-blog-html-escape +org-blog-site-title))
                 (format "  <id>%s/</id>\n" +org-blog-site-url)
                 (when feed-updated
-                  (format "  <updated>%s</updated>\n" (format-time-string "%Y-%m-%dT%H:%M:%SZ" feed-updated t)))
+                  (format "  <updated>%s</updated>\n"
+                          (format-time-string "%Y-%m-%dT%H:%M:%SZ" feed-updated t)))
                 (format "  <link href=\"%s/\" rel=\"alternate\" type=\"text/html\"/>\n" +org-blog-site-url)
                 (format "  <link href=\"%s/atom.xml\" rel=\"self\" type=\"application/atom+xml\"/>\n" +org-blog-site-url)
                 "  <author><name>Chuck</name></author>\n")
         (dolist (post entries)
-          (let ((link (concat +org-blog-site-url "/"
-                              (file-name-sans-extension
-                               (file-relative-name (plist-get post :file) base-dir))
-                              ".html")))
+          (let ((link (+org-blog-post-link post))
+                (date (plist-get post :date))
+                (description (plist-get post :description)))
             (insert "  <entry>\n"
-                    (format "    <title>%s</title>\n" (xml-escape-string (plist-get post :title)))
+                    (format "    <title>%s</title>\n" (+org-blog-html-escape (plist-get post :title)))
                     (format "    <id>%s</id>\n" link)
                     (format "    <link href=\"%s\" rel=\"alternate\" type=\"text/html\"/>\n" link)
-                    (format "    <published>%s</published>\n" (format-time-string "%Y-%m-%dT%H:%M:%SZ" (plist-get post :date) t))
-                    (format "    <updated>%s</updated>\n" (format-time-string "%Y-%m-%dT%H:%M:%SZ" (plist-get post :date) t))
-                    (dolist (tag (plist-get post :tags))
-                      (format "    <category term=\"%s\"/>\n" (xml-escape-string tag)))
-                    (when (org-string-nw-p (plist-get post :description))
-                      (format "    <summary>%s</summary>\n" (xml-escape-string (plist-get post :description))))
-                    "  </entry>\n")))
-        (insert "</feed>\n"))
-      (expand-file-name "atom.xml" base-dir)))
-    #+end_src
+                    (format "    <published>%s</published>\n" (format-time-string "%Y-%m-%dT%H:%M:%SZ" date t))
+                    (format "    <updated>%s</updated>\n" (format-time-string "%Y-%m-%dT%H:%M:%SZ" date t))
+                    (mapconcat (lambda (tag)
+                                 (format "    <category term=\"%s\"/>\n" (+org-blog-html-escape tag)))
+                               (plist-get post :tags)
+                               "")
+                    (if (org-string-nw-p description)
+                        (format "    <summary>%s</summary>\n" (+org-blog-html-escape description))
+                      "")
+                    "  </entry>\n"))))
+      (insert "</feed>\n"))
+    file))
+  #+end_src
+
+在 ~+org-blog-pages-prepare~ 的结尾调用该函数，将生成的文件写入发布目录 ~public~ ：
+
+#+begin_src emacs-lisp
+  (+org-blog-generate-atom-feed
+   posts
+   (expand-file-name (plist-get (assoc "blog-pages" org-publish-project-alist) :publishing-directory)))
+  #+end_src
 
 * Footnotes
 
