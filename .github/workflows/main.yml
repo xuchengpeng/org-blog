@@ -19,35 +19,86 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+
       - uses: actions/setup-node@v7
         with:
           node-version: lts/*
           package-manager-cache: false
+
       - run: npm install
+
       - uses: purcell/setup-emacs@master
         with:
           version: 31.1
+
       - name: build
         run: |
           emacs -Q --script publish.el
           npm run build
           rm -f ./public/css/style.css ./public/js/appearance.js ./public/js/code.js ./public/js/menu.js ./public/js/scroll.js ./public/js/sidenotes.js
+
       - uses: actions/checkout@v7
         with:
           ref: publish
           path: publish
+
       - name: Upload site
+        id: upload
         run: |
           rsync -av --delete --exclude='.git/' public/ publish/
           cd publish
           git config user.name xuchengpeng
           git config user.email chuckxcp@qq.com
           if [[ -n "$(git status --porcelain)" ]]; then
+            prev=$(curl -s -H "Authorization: Bearer $CF_API_TOKEN" \
+              "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects/$CF_PROJECT_NAME/deployments?env=production&page=1&per_page=10" \
+              | jq -r '.result | max_by(.created_on) | .id // empty')
+            if [[ -z "$prev" ]]; then echo "warning: unable to get previous deployment id"; fi
+            echo "prev_deploy=$prev" >> "$GITHUB_OUTPUT"
             git add .
             git commit -m "update `date +"%Y-%m-%d %H:%M:%S"`"
             git push origin publish
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
           else
             echo "nothing to commit"
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
           fi
         env:
           GH_TOKEN: ${{ github.token }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_PROJECT_NAME: ${{ secrets.CF_PROJECT_NAME }}
+
+      - name: Wait for Pages deploy & purge cache
+        if: steps.upload.outputs.pushed == 'true'
+        run: |
+          prev='${{ steps.upload.outputs.prev_deploy }}'
+          ok=0
+          for i in $(seq 1 20); do
+            dep=$(curl -s -H "Authorization: Bearer $CF_API_TOKEN" \
+              "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects/$CF_PROJECT_NAME/deployments?env=production&page=1&per_page=10")
+            latest=$(echo "$dep" | jq -c '.result | max_by(.created_on)')
+            id=$(echo "$latest" | jq -r '.id // empty')
+            stage=$(echo "$latest" | jq -r '.latest_stage? | "\(.name):\(.status)"')
+            echo "id=$id stage=$stage"
+            if [[ -n "$prev" && -n "$id" && "$id" != "$prev" && "$stage" == "deploy:success" ]]; then ok=1; break; fi
+            sleep 6
+          done
+          if [[ "$ok" == 1 ]]; then
+            result=$(curl -s -X POST -H "Authorization: Bearer $CF_API_TOKEN" \
+              -H "Content-Type: application/json" \
+              "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
+              -d '{"purge_everything":true}')
+            if echo "$result" | jq -e '.success' >/dev/null; then
+              echo "cache purged"
+            else
+              echo "cache purge failed: $result"
+            fi
+          else
+            echo "deploy not detected: prev=$prev id=$id stage=$stage"
+          fi
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_PROJECT_NAME: ${{ secrets.CF_PROJECT_NAME }}
+          CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
