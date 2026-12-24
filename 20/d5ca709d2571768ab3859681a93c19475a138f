@@ -1,0 +1,30 @@
+.github/workflows/main.yml
+  s_242ce9f59b85d7::t_82a3beceb7ace6 79-82,84
+  s_242ce9f59b85d7::t_779a19f762678f 87-97,99
+  s_242ce9f59b85d7::t_edda705d045d79 54-56
+  s_242ce9f59b85d7::t_46be72fad0b2a7 46,53,57,61,64,68-70,72-78,83,85-86,100-104
+  s_242ce9f59b85d7::t_6a03251906a9de 71
+  s_242ce9f59b85d7::t_76b080c3d840b7 98
+  h_76dde7977e1f21 22,27,29,33,39,44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.90.1",
+  "base_commit_sha": "20d5ca709d2571768ab3859681a93c19475a138f",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_242ce9f59b85d7": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d5a80bacbffe73qrPAOdas2oY3",
+        "model": "DeepSeek-V4.1-Flash"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
