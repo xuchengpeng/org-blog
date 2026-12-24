@@ -1,0 +1,201 @@
+#+TITLE: jq 命令行 JSON 处理
+#+AUTHOR: Chuck
+#+DESCRIPTION: jq 是处理 JSON 的命令行工具，本文介绍它的基本语法、常用选项和过滤器，包括字段提取、数组遍历、默认值、过滤排序、构造对象以及结合 curl 处理 API 响应的常见用法。
+#+FILETAGS: :Software:
+#+DATE: <2026-12-24 Thu 11:00>
+#+LANGUAGE: zh
+
+[[https://jqlang.org/][jq]] 是一个命令行 JSON 处理器：从标准输入读取 JSON，按过滤器表达式提取、过滤或重组后输出。很多脚本里解析 API 响应、修改配置文件都靠它，比写一段 Python 更短。
+
+安装很简单，Arch Linux 用 =sudo pacman -S jq= ，macOS 用 =brew install jq= 。
+
+* 基本语法
+
+#+begin_src bash
+  jq [选项] '<过滤器>' [文件...]
+#+end_src
+
+先看一个贯穿全文的示例数据：
+
+#+begin_src json
+  {
+    "team": "backend",
+    "members": [
+      { "name": "alice", "role": "lead", "age": 32 },
+      { "name": "bob", "role": "dev", "age": 27 },
+      { "name": "carol", "role": "dev", "age": 35 }
+    ]
+  }
+#+end_src
+
+把它保存为 =team.json= 后试试最简单的过滤器：
+
+#+begin_src bash
+  jq '.' team.json
+#+end_src
+
+=.= 表示原样输出并格式化；实际使用时，过滤器就是在这个对象上做各种操作。
+
+* 取字段
+
+用 =.字段名= 访问对象属性：
+
+#+begin_src bash
+  jq '.team' team.json          # "backend"
+  jq -r '.team' team.json       # backend
+#+end_src
+
+数组用下标访问，下标从 =0= 开始， =-1= 表示最后一个； =[]= 表示遍历所有元素：
+
+#+begin_src bash
+  jq '.members[0]' team.json            # 第一个成员对象
+  jq '.members[-1].name' team.json      # "carol"
+  jq '.members[].name' team.json        # 逐行输出所有名字
+  jq '.members | length' team.json      # 3
+#+end_src
+
+字符串要加引号；脚本里通常配合 =-r= 去掉引号，方便拼接或赋值。
+
+* 常用选项
+
+#+begin_src bash
+  jq -r '.team' team.json     # raw string，去掉输出字符串的双引号
+  jq -c '.' team.json         # compact，不格式化，压成一行
+  jq -e '.team' team.json     # 根据结果决定退出码，输出为 null 或 false 时退出 1
+  jq -s '.[0].team' a.json b.json  # slurp，把多个输入合并成数组
+  jq -n '{hello: "world"}'    # null input，不读输入直接生成 JSON
+#+end_src
+
+=-e= 特别适合判断接口是否成功：比如接口返回 ={"success": true}= ，执行 =jq -e '.success'= 会返回退出码 0；返回 =false= 或字段不存在则退出码非 0，可直接用于 =if= 判断。
+
+=-s= 在合并多个文件时有用，例如把两个 JSON 数组合并：
+
+#+begin_src bash
+  jq -s 'add' names1.json names2.json
+#+end_src
+
+* 默认值与安全访问
+
+字段可能不存在或为 =null=，用 =//= 给默认值：
+
+#+begin_src bash
+  jq -r '.members[0].nickname // "未设置"' team.json
+  jq -r '.members[0].nickname // empty' team.json   # 缺失时什么都不输出
+#+end_src
+
+=empty= 会直接让该输出消失，适合在拼接或循环中使用。字段访问后加 =?= 可以忽略类型错误，例如对非数组使用 =[]= 时：
+
+#+begin_src bash
+  jq '.members[].tags[]?' team.json
+#+end_src
+
+成员对象没有 =tags= 字段，加上 =?= 后不会报错，只是不输出。
+
+* 过滤与排序
+
+=select= 按条件筛选，条件里可用 ==== 、 =!== 、 =>= 、 =<= 以及 =and= 、 =or= 等：
+
+#+begin_src bash
+  jq '.members[] | select(.role == "dev") | .name' team.json
+  jq '.members[] | select(.age > 30) | .name' team.json
+  jq '.members | map(select(.role == "dev"))' team.json
+#+end_src
+
+常见数组函数：
+
+#+begin_src bash
+  jq '.members | sort_by(.age)' team.json
+  jq '.members | sort_by(.age) | reverse' team.json
+  jq '.members | max_by(.age) | .name' team.json
+  jq '.members | min_by(.age) | .name' team.json
+  jq '.members | group_by(.role)' team.json
+  jq '.members | map(.name)' team.json
+  jq '.members | map(.name) | join(", ")' team.json
+  jq '.members | map(.age) | add' team.json
+  jq '.members | unique_by(.role)' team.json
+#+end_src
+
+其中 =max_by= / =min_by= 经常用于「取最新一条」「找最大值」这类场景； =group_by= 适合按类别汇总统计。
+
+* 构造与转换
+
+用 ={key: 表达式}= 从已有数据构造新对象，用 =[...]= 构造数组：
+
+#+begin_src bash
+  jq '.members[] | {name: .name, age: .age}' team.json
+  jq '[.members[] | {name: .name}]' team.json
+  jq -c '.members[] | [.name, .role]' team.json
+#+end_src
+
+字符串插值和格式化：
+
+#+begin_src bash
+  jq -r '.members[] | "\(.name) (\(.role))"' team.json
+  jq -r '.members[] | "\(.name)\t\(.age)"' team.json
+#+end_src
+
+=\(...)= 在双引号字符串里嵌入表达式，配合 =-r= 后可以直接输出可读文本。
+
+修改字段使用普通赋值或 =|= 运算符：
+
+#+begin_src bash
+  jq '.team = "platform"' team.json
+  jq '.members[0].role = "owner"' team.json
+  jq '.members |= map(if .role == "dev" then .role = "developer" else . end)' team.json
+  jq 'del(.team)' team.json
+#+end_src
+
+普通赋值和 =|= 都是更新操作，前者对当前路径赋值，后者对当前值应用右侧过滤器； =del= 删除字段或元素。
+
+* 传入外部变量
+
+用 =--arg= 把 shell 变量传进过滤器，注意传入后是字符串：
+
+#+begin_src bash
+  role=dev
+  jq -r --arg role "$role" '.members[] | select(.role == $role) | .name' team.json
+#+end_src
+
+要传数字或布尔值可以用 =--argjson= ：
+
+#+begin_src bash
+  jq -r --argjson min 30 '.members[] | select(.age >= $min) | .name' team.json
+#+end_src
+
+* 和其他命令组合
+
+最典型的场景是 =curl= 拉接口后直接管道给 =jq= ：
+
+#+begin_src bash
+  curl -s https://example.com/api/users \
+    | jq -r '.data[] | select(.active == true) | .email'
+#+end_src
+
+按字段汇总统计：
+
+#+begin_src bash
+  curl -s https://example.com/api/orders \
+    | jq -r '.orders | group_by(.status) | map({status: .[0].status, count: length})'
+#+end_src
+
+提取配置值用于脚本变量：
+
+#+begin_src bash
+  version=$(jq -r '.version' package.json)
+  echo "current version: $version"
+#+end_src
+
+判断接口调用是否成功并输出错误信息：
+
+#+begin_src bash
+  resp=$(curl -s https://example.com/api/action)
+  if echo "$resp" | jq -e '.success' >/dev/null; then
+    echo "ok"
+  else
+    echo "failed: $resp"
+  fi
+#+end_src
+
+* 小结
+
+刚开始只记住几件事就够用： =.字段= 取字段， =[]= 遍历数组， =-r= 去引号， =//= 给默认值， =select= 过滤， =map= 转换， =-e= 判真假， =--arg= 传变量。调试时先用 =jq= 配合点号过滤器看完整结构，再一步步加上过滤条件；复杂表达式可以拆成多个管道逐段验证。
