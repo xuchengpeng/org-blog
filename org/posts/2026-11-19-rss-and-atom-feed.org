@@ -63,6 +63,28 @@ Atom 由 IETF 制定为正式标准，规范更严格，自带命名空间（ ~x
   </feed>
 #+end_src
 
+* RSS 与 Atom 的区别
+
+两者都能被阅读器订阅，但在规范、字段语义和扩展能力上有不少差异：
+
+| 维度       | RSS 2.0                                 | Atom 1.0                                                |
+|------------+-----------------------------------------+---------------------------------------------------------|
+| 规范来源   | 社区推动的事实标准                      | IETF 正式标准（RFC 4287）                               |
+| 根节点     | ~<rss>~ 下的 ~<channel>~                | ~<feed>~                                                |
+| 单篇文章   | ~<item>~                                | ~<entry>~                                               |
+| 时间格式   | RFC 822，如 ~Thu, 19 Nov 2026 10:00:00 +0800~ | RFC 3339，如 ~2026-11-19T10:00:00+08:00~                |
+| 唯一标识   | ~<guid>~ ，可选                         | ~<id>~ ，必填                                           |
+| 命名空间   | 通常不需要，扩展方式较随意              | 基于 XML 命名空间，扩展更规范                           |
+| 摘要与正文 | 只有一个 ~<description>~                | ~<summary>~ 与 ~<content>~ 分离，可用 ~type~ 声明类型   |
+| 作者信息   | ~<author>~ 为邮箱字符串                 | ~<author>~ 结构化，包含 ~<name>~ 、 ~<email>~ 等        |
+| 更新时间   | ~<lastBuildDate>~ 、 ~<pubDate>~        | ~<updated>~ 必填，另有 ~<published>~                    |
+| 规范严格度 | 较宽松，很多字段可选                    | 更严格，必填字段和格式定义明确                          |
+| 生态       | 历史久、阅读器兼容最广                  | 同样被广泛支持，聚合与扩展场景更友好                    |
+
+RSS 2.0 胜在简单直观、历史兼容性最好，但规范本身不够严谨，不同实现生成的内容常有出入。Atom 由 IETF 制定，字段语义、时间格式和命名空间都有明确约束，扩展性更好，因此在对规范和互操作性要求较高的场景更受推荐。
+
+实际使用时，两者阅读器都能正常订阅：追求简单和最大兼容性可以只提供 RSS 2.0；需要更严谨的元数据、正文类型或扩展能力则优先 Atom；多数博客会同时生成两种格式，成本并不高。
+
 * Feed 生成
 
 之前的文章也介绍了如何[[file:2024-02-08-generate-rss-for-blog.org][为博客生成RSS]] ，其核心是解析已导出的 HTML 文件，再生成最终所需要的 XML 文件。
@@ -74,25 +96,31 @@ Atom 由 IETF 制定为正式标准，规范更严格，自带命名空间（ ~x
     "Absolute URL of the published site, without trailing slash.")
 
   (defvar +org-blog-site-title "Chuck's Blog"
-    "Site title used in the Atom feed.")
+    "Site title used in the feeds.")
+
+  (defvar +org-blog-site-author "Chuck"
+    "Site author name used in the feeds.")
+
+  (defvar +org-blog-site-email "chuck@example.com"
+    "Site author email used in the RSS feed.")
 
   (defconst +org-blog-feed-limit 20
-    "Maximum number of posts included in the Atom feed.")
+    "Maximum number of posts included in the feeds.")
 
   (defun +org-blog-post-link (post)
     "Return the absolute URL for POST."
     (concat +org-blog-site-url (+org-blog-post-url post)))
 
-  (defun +org-blog-generate-atom-feed (posts pub-dir)
-    "Generate an Atom 1.0 feed from POSTS into PUB-DIR.
+  (defun +org-blog-generate-atom-feed (posts base-dir)
+    "Generate an Atom 1.0 feed from POSTS into BASE-DIR.
 
   POSTS is the post plist list built in `+org-blog-pages-prepare',
   sorted from oldest to newest.  Write `atom.xml' with the 20 most
   recent posts and return its file name."
     (let* ((entries (seq-take (reverse posts) +org-blog-feed-limit))
            (feed-updated (plist-get (car entries) :date))
-           (file (expand-file-name "atom.xml" pub-dir)))
-      (make-directory pub-dir t)
+           (file (expand-file-name "atom.xml" base-dir)))
+      (make-directory base-dir t)
       (with-temp-file file
         (insert "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
                 "<feed xmlns=\"http://www.w3.org/2005/Atom\">\n"
@@ -103,7 +131,7 @@ Atom 由 IETF 制定为正式标准，规范更严格，自带命名空间（ ~x
                           (format-time-string "%Y-%m-%dT%H:%M:%SZ" feed-updated t)))
                 (format "  <link href=\"%s/\" rel=\"alternate\" type=\"text/html\"/>\n" +org-blog-site-url)
                 (format "  <link href=\"%s/atom.xml\" rel=\"self\" type=\"application/atom+xml\"/>\n" +org-blog-site-url)
-                "  <author><name>Chuck</name></author>\n")
+                (format "  <author><name>%s</name></author>\n" (+org-blog-html-escape +org-blog-site-author)))
         (dolist (post entries)
           (let ((link (+org-blog-post-link post))
                 (date (plist-get post :date))
@@ -121,18 +149,63 @@ Atom 由 IETF 制定为正式标准，规范更严格，自带命名空间（ ~x
                     (if (org-string-nw-p description)
                         (format "    <summary>%s</summary>\n" (+org-blog-html-escape description))
                       "")
-                    "  </entry>\n"))))
-      (insert "</feed>\n"))
-    file))
-  #+end_src
+                    "  </entry>\n")))
+        (insert "</feed>\n"))
+      file))
 
-在 ~+org-blog-pages-prepare~ 的结尾调用该函数，将生成的文件写入发布目录 ~public~ ：
+  (defun +org-blog-generate-rss-feed (posts base-dir)
+    "Generate an RSS 2.0 feed from POSTS into BASE-DIR.
+
+  POSTS is the post plist list built in `+org-blog-pages-prepare',
+  sorted from oldest to newest.  Write `rss.xml' with the 20 most
+  recent posts and return its file name."
+    (let* ((entries (seq-take (reverse posts) +org-blog-feed-limit))
+           (feed-updated (plist-get (car entries) :date))
+           (file (expand-file-name "rss.xml" base-dir)))
+      (make-directory base-dir t)
+      (with-temp-file file
+        (insert "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
+                "<rss version=\"2.0\" xmlns:atom=\"http://www.w3.org/2005/Atom\">\n"
+                "  <channel>\n"
+                (format "    <title>%s</title>\n" (+org-blog-html-escape +org-blog-site-title))
+                (format "    <link>%s/</link>\n" +org-blog-site-url)
+                (format "    <description>%s</description>\n" (+org-blog-html-escape +org-blog-site-title))
+                (format "    <atom:link href=\"%s/rss.xml\" rel=\"self\" type=\"application/rss+xml\"/>\n" +org-blog-site-url)
+                (when feed-updated
+                  (format "    <lastBuildDate>%s</lastBuildDate>\n"
+                          (format-time-string "%a, %d %b %Y %H:%M:%S %z" feed-updated))))
+        (dolist (post entries)
+          (let ((link (+org-blog-post-link post))
+                (date (plist-get post :date))
+                (description (plist-get post :description)))
+            (insert "    <item>\n"
+                    (format "      <title>%s</title>\n" (+org-blog-html-escape (plist-get post :title)))
+                    (format "      <link>%s</link>\n" link)
+                    (format "      <guid isPermaLink=\"true\">%s</guid>\n" (+org-blog-html-escape link))
+                    (format "      <pubDate>%s</pubDate>\n"
+                            (format-time-string "%a, %d %b %Y %H:%M:%S %z" date))
+                    (format "      <author>%s (%s)</author>\n"
+                            (+org-blog-html-escape +org-blog-site-email)
+                            (+org-blog-html-escape +org-blog-site-author))
+                    (mapconcat (lambda (tag)
+                                 (format "      <category>%s</category>\n" (+org-blog-html-escape tag)))
+                               (plist-get post :tags)
+                               "")
+                    (if (org-string-nw-p description)
+                        (format "      <description>%s</description>\n" (+org-blog-html-escape description))
+                      "")
+                    "    </item>\n")))
+        (insert "  </channel>\n"
+                "</rss>\n"))
+      file))
+#+end_src
+
+在 ~+org-blog-pages-prepare~ 的结尾调用这两个函数，将生成的文件写入 ~base-dir~ （即 ~org~ 目录），随后由 ~blog-static~ 项目发布到 ~public~ （需在 ~blog-static~ 的 ~:base-extension~ 中加入 ~xml~ ）：
 
 #+begin_src emacs-lisp
-  (+org-blog-generate-atom-feed
-   posts
-   (expand-file-name (plist-get (assoc "blog-pages" org-publish-project-alist) :publishing-directory)))
-  #+end_src
+  (+org-blog-generate-atom-feed posts base-dir)
+  (+org-blog-generate-rss-feed posts base-dir)
+#+end_src
 
 * Footnotes
 
