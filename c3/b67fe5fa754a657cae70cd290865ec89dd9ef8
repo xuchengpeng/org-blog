@@ -1,0 +1,26 @@
+org/posts/2026-11-19-rss-and-atom-feed.org
+  s_e6d1529f6ec234::t_42700a2ca0b81f 3
+  s_e6d1529f6ec234::t_8e3355ae25b599 76,79-87,92-96,99,102-103,108-110,112,115-135
+  h_76dde7977e1f21 6,70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.90.1",
+  "base_commit_sha": "c3b67fe5fa754a657cae70cd290865ec89dd9ef8",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_e6d1529f6ec234": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d589a2d28ffe6PoZzHsz6NU3dZ",
+        "model": "DeepSeek-V4.1-Flash"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
