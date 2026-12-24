@@ -1,0 +1,154 @@
+#+TITLE: Cloudflare Pages 部署完成后自动清理 CDN 缓存
+#+AUTHOR: Chuck
+#+DESCRIPTION: Cloudflare Pages 本身没有部署完成后触发 Purge Cache 的内置能力，在 GitHub Actions 中轮询 Pages Deployments API，等生产部署成功后再调用 purge_cache 接口，并处理了旧部署误判、无需 push 时跳过等细节。
+#+FILETAGS: :Cloudflare:GitHub:
+#+DATE: <2026-12-24 Thu 10:00>
+#+LANGUAGE: zh
+
+这个博客由 Emacs 的 =org-publish= 生成静态站点，GitHub Actions 构建完成后把产物同步到 =publish= 分支，Cloudflare Pages 监听该分支并发布。Pages 部署完成后，自定义域名背后可能还有旧版本的内容被边缘缓存，于是想在部署成功后自动调用 Cloudflare 的 Purge Cache。
+
+Pages 并没有「部署完成后触发一个外部回调」这种内置能力，所以只能在 CI 里主动查询部署状态，再调用缓存清理 API。
+
+* 准备 API Token
+
+需要两类权限：
+
+- Account 级别： =Cloudflare Pages:Read= （或 =Pages Metadata Read= 、 =Pages Write= ），用于查询部署列表。
+- Zone 级别： =Cache Purge:Edit= ，用于调用 =purge_cache= 。
+
+在仓库 Secrets 里保存 =CF_API_TOKEN= 、 =CF_ACCOUNT_ID= 、 =CF_PROJECT_NAME= 、 =CF_ZONE_ID= 。项目名和账号 ID 可以在 Dashboard 的 Workers & Pages 项目页面 URL 中找到，也可以执行：
+
+#+begin_src bash
+  npx wrangler pages project list
+#+end_src
+
+* 关键接口
+
+查询生产环境部署列表：
+
+#+begin_example
+GET https://api.cloudflare.com/client/v4/accounts/{account_id}/pages/projects/{project_name}/deployments
+
+Query: env=production&page=1&per_page=10
+Authorization: Bearer <token>
+#+end_example
+
+注意参数名是 =env= 而不是 =environment= （预览环境对应 =preview= ）。响应中的部署对象带有 =created_on= 和 =latest_stage= ，后者长这样：
+
+#+begin_example
+{
+  "name": "deploy",
+  "status": "success"
+}
+#+end_example
+
+当 =latest_stage= 为 =deploy:success= 时，才说明站点真正上线。清理缓存接口是：
+
+#+begin_example
+POST https://api.cloudflare.com/client/v4/zones/{zone_id}/purge_cache
+
+{"purge_everything": true}
+#+end_example
+
+* 不能简单「push 后等 30 秒 purge」
+
+最直接的想法是 push 完执行 =sleep 30= 然后 purge，但这并不可靠：
+
+- Pages 从收到 Git webhook、构建、上传到切换版本的时间不固定，队列繁忙或文件多时可能超过一分钟。
+- 如果 purge 发生在新部署生效之前，旧版本的请求会把旧内容重新写回边缘缓存，等新部署上线后反而继续返回旧内容。
+
+所谓「60 秒够不够」完全取决于 Pages 项目是否真的不构建、文件数量和平台队列状态，不值得赌。
+
+* 轮询时最容易被忽略的坑
+
+直接轮询 =deployments= 列表有一个陷阱：push 刚完成时，列表里最新的部署仍然是上一次成功的那个。如果立刻查询，得到的就是旧的 =deploy:success= ，循环瞬间退出并过早 purge。
+
+因此在 push *之前* 先记录当前最新部署的 ID，push 之后等到出现不同的 ID 且状态成功，才算本次部署完成。
+
+另外有两点细节：
+
+- 不要假设列表一定按时间倒序。用 =per_page=10= 拉一页再用 jq 的 =max_by(.created_on)= 取最新更稳妥。
+- 「同步到 publish 分支」这一步只有产物有变化才会 commit 和 push。没有 push 时不该进入等待，否则永远等不到新部署。用 =$GITHUB_OUTPUT= 把 =pushed= 和 =prev_deploy= 传出去，下一步加 =if= 条件跳过。
+
+* 最终的工作流
+
+=Upload site= 阶段在 push 前抓取旧部署 ID，并标记是否真的 push 了：
+
+#+begin_src yaml
+  - name: Upload site
+    id: upload
+    run: |
+      rsync -av --delete --exclude='.git/' public/ publish/
+      cd publish
+      git config user.name xuchengpeng
+      git config user.email chuckxcp@qq.com
+      if [[ -n "$(git status --porcelain)" ]]; then
+        prev=$(curl -s -H "Authorization: Bearer $CF_API_TOKEN" \
+          "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects/$CF_PROJECT_NAME/deployments?env=production&page=1&per_page=10" \
+          | jq -r '.result | max_by(.created_on) | .id // empty')
+        if [[ -z "$prev" ]]; then echo "warning: unable to get previous deployment id"; fi
+        echo "prev_deploy=$prev" >> "$GITHUB_OUTPUT"
+        git add .
+        git commit -m "update `date +"%Y-%m-%d %H:%M:%S"`"
+        git push origin publish
+        echo "pushed=true" >> "$GITHUB_OUTPUT"
+      else
+        echo "nothing to commit"
+        echo "pushed=false" >> "$GITHUB_OUTPUT"
+      fi
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+      CF_PROJECT_NAME: ${{ secrets.CF_PROJECT_NAME }}
+#+end_src
+
+下一个 step 每 6 秒查询一次，最多 20 次（约两分钟），确认新部署成功后调用 purge：
+
+#+begin_src yaml
+  - name: Wait for Pages deploy & purge cache
+    if: steps.upload.outputs.pushed == 'true'
+    run: |
+      prev='${{ steps.upload.outputs.prev_deploy }}'
+      ok=0
+      for i in $(seq 1 20); do
+        dep=$(curl -s -H "Authorization: Bearer $CF_API_TOKEN" \
+          "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects/$CF_PROJECT_NAME/deployments?env=production&page=1&per_page=10")
+        latest=$(echo "$dep" | jq -c '.result | max_by(.created_on)')
+        id=$(echo "$latest" | jq -r '.id // empty')
+        stage=$(echo "$latest" | jq -r '.latest_stage? | "\(.name):\(.status)"')
+        echo "id=$id stage=$stage"
+        if [[ -n "$prev" && -n "$id" && "$id" != "$prev" && "$stage" == "deploy:success" ]]; then ok=1; break; fi
+        sleep 6
+      done
+      if [[ "$ok" == 1 ]]; then
+        result=$(curl -s -X POST -H "Authorization: Bearer $CF_API_TOKEN" \
+          -H "Content-Type: application/json" \
+          "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
+          -d '{"purge_everything":true}')
+        if echo "$result" | jq -e '.success' >/dev/null; then
+          echo "cache purged"
+        else
+          echo "purge failed: $result"
+        fi
+      else
+        echo "deploy not detected: prev=$prev id=$id stage=$stage"
+      fi
+    env:
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+      CF_PROJECT_NAME: ${{ secrets.CF_PROJECT_NAME }}
+      CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
+#+end_src
+
+这里两个失败分支都只打印诊断信息而不让 step 失败，避免因为一次缓存清理问题中断整个博客发布流程；排查时可以在 Actions 日志里看到 =prev= 、当前 =id= 和 =stage= ，或者 purge 接口返回的完整响应。
+
+* 替代方案
+
+如果希望部署完成和清理缓存严格同步，也可以放弃 Git 集成，改为在 Actions 里直接上传：
+
+#+begin_src bash
+  npx wrangler pages deploy public --project-name=xxx --branch=main
+#+end_src
+
+该命令上传完才返回，紧接着 purge 即可，不存在等待和旧部署误判的问题。代价是 Direct Upload 项目不能与原 Git 集成项目混用，需要新建项目并重新绑定域名，所以留在这个站点现有的分支监听流程里轮询更省事。
