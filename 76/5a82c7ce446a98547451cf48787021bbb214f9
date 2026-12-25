@@ -1,0 +1,32 @@
+.gitignore
+  s_e6d1529f6ec234::t_f2707e14948251 6
+publish.el
+  s_e6d1529f6ec234::t_23cd8a8dd1ffb3 250-251
+  s_e6d1529f6ec234::t_5cdc199c618c7f 411
+  s_e6d1529f6ec234::t_472215be9377a4 109-120
+  s_8fc90ba18d0baf::t_1797a03ee1e5a5 129-178
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.90.1",
+  "base_commit_sha": "765a82c7ce446a98547451cf48787021bbb214f9",
+  "prompts": {},
+  "sessions": {
+    "s_8fc90ba18d0baf": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d834352e9ffeRYaaDh16rUlevS",
+        "model": "GLM-5.3"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    },
+    "s_e6d1529f6ec234": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d589a2d28ffe6PoZzHsz6NU3dZ",
+        "model": "DeepSeek-V4.1-Flash"
+      },
+      "human_author": null
+    }
+  }
+}
