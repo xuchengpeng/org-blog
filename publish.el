@@ -106,6 +106,18 @@ If `NAMED-ONLY` is non-nil, return nil."
        ("'" "&#39;")))
    (or string "")))
 
+(defvar +org-blog-site-url "https://xuchengpeng.cn"
+  "Absolute URL of the published site, without trailing slash.")
+
+(defvar +org-blog-site-title "Chuck"
+  "Site title used in the Atom feed.")
+
+(defvar +org-blog-site-description "Personal website, powered by Emacs & Org mode."
+  "Site description used in the Atom feed.")
+
+(defvar +org-blog-feed-limit 20
+  "Maximum number of posts included in the Atom feed.")
+
 (defun +org-blog-post-url (post)
   "Return the public URL for POST."
   (plist-get post :url))
@@ -113,6 +125,56 @@ If `NAMED-ONLY` is non-nil, return nil."
 (defun +org-blog-tag-url (tag)
   "Return the public URL for TAG."
   (format "/tags/%s.html" (+org-html-stable-ids-to-kebab-case tag)))
+
+(defun +org-blog-post-link (post)
+  "Return the absolute URL for POST."
+  (concat +org-blog-site-url (+org-blog-post-url post)))
+
+(defun +org-blog-generate-atom-feed (posts base-dir)
+  "Generate an Atom 1.0 feed from POSTS into BASE-DIR.
+
+POSTS is the post plist list built in `+org-blog-pages-prepare',
+sorted from oldest to newest.  Write `atom.xml' with the most recent
+`+org-blog-feed-limit' posts and return its file name."
+  (let* ((entries (seq-take (reverse posts) +org-blog-feed-limit))
+         (feed-updated (plist-get (car entries) :date))
+         (file (expand-file-name "atom.xml" base-dir)))
+    (make-directory base-dir t)
+    (with-temp-file file
+      (insert "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
+              "<feed xmlns=\"http://www.w3.org/2005/Atom\">\n"
+              (format "  <title>%s</title>\n" (+org-blog-html-escape +org-blog-site-title))
+              (format "  <subtitle>%s</subtitle>\n" (+org-blog-html-escape +org-blog-site-description))
+              (format "  <id>%s/</id>\n" +org-blog-site-url)
+              (when feed-updated
+                (format "  <updated>%s</updated>\n"
+                        (format-time-string "%Y-%m-%dT%H:%M:%SZ" feed-updated t)))
+              (format "  <link href=\"%s/\" rel=\"alternate\" type=\"text/html\"/>\n" +org-blog-site-url)
+              (format "  <link href=\"%s/atom.xml\" rel=\"self\" type=\"application/atom+xml\"/>\n" +org-blog-site-url)
+              "  <author><name>Chuck</name></author>\n")
+      (dolist (post entries)
+        (let ((link (+org-blog-post-link post))
+              (date (plist-get post :date))
+              (description (plist-get post :description)))
+          (insert "  <entry>\n"
+                  (format "    <title>%s</title>\n" (+org-blog-html-escape (plist-get post :title)))
+                  (format "    <id>%s</id>\n" link)
+                  (format "    <link href=\"%s\" rel=\"alternate\" type=\"text/html\"/>\n" link)
+                  (format "    <published>%s</published>\n"
+                          (format-time-string "%Y-%m-%dT%H:%M:%SZ" date t))
+                  (format "    <updated>%s</updated>\n"
+                          (format-time-string "%Y-%m-%dT%H:%M:%SZ" date t))
+                  (mapconcat
+                   (lambda (tag)
+                     (format "    <category term=\"%s\"/>\n" (+org-blog-html-escape tag)))
+                   (plist-get post :tags)
+                   "")
+                  (if (org-string-nw-p description)
+                      (format "    <summary>%s</summary>\n" (+org-blog-html-escape description))
+                    "")
+                  "  </entry>\n")))
+      (insert "</feed>\n"))
+    file))
 
 (defun +org-blog-post-entry (post)
   "Return an HTML string for POST as a post entry."
@@ -185,6 +247,8 @@ PROJECT is the property list of the project being prepared."
         (push post (gethash tag t-table)))
       (let ((year (format-time-string "%Y" (plist-get post :date))))
         (push post (gethash year y-table))))
+    (message "Generating Atom feed")
+    (+org-blog-generate-atom-feed posts base-dir)
     (message "Generating recent posts")
     (with-temp-file (expand-file-name "recent-posts.inc" base-dir)
       (insert (+org-blog-post-entries (seq-take (reverse posts) 10))))
@@ -344,7 +408,7 @@ Return output file name."
          :auto-sitemap nil)
         ("blog-static"
          :base-directory ,(expand-file-name "org" +org-blog-root-dir)
-         :base-extension "js\\|css\\|jpg\\|png\\|svg\\|gif\\|webp\\|ico\\|txt\\|webmanifest\\|woff2"
+         :base-extension "js\\|css\\|jpg\\|png\\|svg\\|gif\\|webp\\|ico\\|txt\\|webmanifest\\|woff2\\|xml"
          :recursive t
          :publishing-function org-publish-attachment
          :publishing-directory ,(expand-file-name "public" +org-blog-root-dir))
