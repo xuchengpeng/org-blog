@@ -8,6 +8,8 @@
 | build-emacs-windows   | Build Emacs for Windows with MSYS2 and MinGW-w64.               | [[https://github.com/xuchengpeng/build-emacs-windows][github]]          |
 | catppuccin-themes     | Catppuccin themes for GNU Emacs, built on top of modus-themes.  | [[https://github.com/xuchengpeng/catppuccin-themes][github]] [[https://codeberg.org/xuchengpeng/catppuccin-themes][codeberg]] |
 | tokyonight-themes     | Tokyo Night themes for GNU Emacs, built on top of modus-themes. | [[https://github.com/xuchengpeng/tokyonight-themes][github]] [[https://codeberg.org/xuchengpeng/tokyonight-themes][codeberg]] |
+| gruvbox-themes        | Gruvbox themes for GNU Emacs, built on top of modus-themes.     | [[https://github.com/xuchengpeng/gruvbox-themes][github]] [[https://codeberg.org/xuchengpeng/gruvbox-themes][codeberg]] |
+| nord-theme            | Nord theme for GNU Emacs, built on top of modus-themes.         | [[https://github.com/xuchengpeng/nord-theme][github]] [[https://codeberg.org/xuchengpeng/nord-theme][codeberg]] |
 | ob-mermaid            | Org babel language support for mermaid.                         | [[https://github.com/xuchengpeng/ob-mermaid][github]] [[https://codeberg.org/xuchengpeng/ob-mermaid][codeberg]] |
 | tree-sitter-module    | Pre-compiled grammar binaries for Emacs tree-sitter.            | [[https://github.com/xuchengpeng/tree-sitter-module][github]] [[https://codeberg.org/xuchengpeng/tree-sitter-module][codeberg]] |
 | org-blog              | A blog published with GNU Emacs and Org-mode.                   | [[https://github.com/xuchengpeng/org-blog][github]] [[https://codeberg.org/xuchengpeng/org-blog][codeberg]] |
