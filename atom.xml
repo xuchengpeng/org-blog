@@ -3,10 +3,19 @@
   <title>Chuck</title>
   <subtitle>Personal website, powered by Emacs &amp; Org mode.</subtitle>
   <id>https://xuchengpeng.cn/</id>
-  <updated>2026-12-24T11:00:00Z</updated>
+  <updated>2026-12-28T10:00:00Z</updated>
   <link href="https://xuchengpeng.cn/" rel="alternate" type="text/html"/>
   <link href="https://xuchengpeng.cn/atom.xml" rel="self" type="application/atom+xml"/>
   <author><name>Chuck</name></author>
+  <entry>
+    <title>Emacs 窗口变化 Hook 的区别与使用场景</title>
+    <id>https://xuchengpeng.cn/posts/2026-12-28-emacs-window-change-hooks.html</id>
+    <link href="https://xuchengpeng.cn/posts/2026-12-28-emacs-window-change-hooks.html" rel="alternate" type="text/html"/>
+    <published>2026-12-28T10:00:00Z</published>
+    <updated>2026-12-28T10:00:00Z</updated>
+    <category term="Emacs"/>
+    <summary>对比 window-configuration-change-hook、window-size-change-functions 和 pre-redisplay-functions 的触发时机、回调参数、buffer-local 行为以及各自适合的使用场景。</summary>
+  </entry>
   <entry>
     <title>jq 命令行 JSON 处理</title>
     <id>https://xuchengpeng.cn/posts/2026-12-24-jq-command-line-json-processor.html</id>
@@ -187,14 +196,5 @@
     <updated>2026-12-01T09:36:00Z</updated>
     <category term="Software"/>
     <summary>使用 tar 解压 tar.zst 失败的几种典型原因</summary>
-  </entry>
-  <entry>
-    <title>后 AI 时代最重要的问题</title>
-    <id>https://xuchengpeng.cn/posts/2026-11-30-the-most-important-question-in-the-post-ai-era.html</id>
-    <link href="https://xuchengpeng.cn/posts/2026-11-30-the-most-important-question-in-the-post-ai-era.html" rel="alternate" type="text/html"/>
-    <published>2026-11-30T16:22:00Z</published>
-    <updated>2026-11-30T16:22:00Z</updated>
-    <category term="Life"/>
-    <summary>当人工智能（AI）在生产端大规模取代人类劳动后，整个社会应该如何看待人的价值？</summary>
   </entry>
 </feed>
