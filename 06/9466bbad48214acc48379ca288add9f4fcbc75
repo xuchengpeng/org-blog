@@ -1,0 +1,20 @@
+org/posts/2026-12-28-emacs-window-change-hooks.org
+  s_f7899bef8ab5c8::t_b39465c17189be 49-50,75,77,101
+  s_f7899bef8ab5c8::t_affb33194f3e2c 1-48,51-74,76,78-100,102-110
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "11.20.1",
+  "base_commit_sha": "069466bbad48214acc48379ca288add9f4fcbc75",
+  "prompts": {},
+  "sessions": {
+    "s_f7899bef8ab5c8": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d5556ba6effea9XQu36Jkh7AOV",
+        "model": "DeepSeek-V4.1-Flash"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
