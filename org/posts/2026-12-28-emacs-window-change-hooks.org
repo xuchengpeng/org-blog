@@ -1,0 +1,110 @@
+#+TITLE: Emacs 窗口变化 Hook 的区别与使用场景
+#+AUTHOR: Chuck
+#+DESCRIPTION: 对比 window-configuration-change-hook、window-size-change-functions 和 pre-redisplay-functions 的触发时机、回调参数、buffer-local 行为以及各自适合的使用场景。
+#+FILETAGS: :Emacs:
+#+DATE: <2026-12-28 Mon 10:00>
+#+LANGUAGE: zh
+
+Emacs 中和窗口显示相关的 hook 不少，名字也很像。最近写阅读模式居中功能时，对比了 =window-configuration-change-hook= 、 =window-size-change-functions= 和 =pre-redisplay-functions= ，这里整理一下它们的区别和选择建议。
+
+* 三者的核心区别
+
+| Hook | 触发时机 | 回调参数 | buffer-local 行为 |
+|----------------------------------+------------------------------------------------+------------------+----------------------------------------------|
+| =window-configuration-change-hook= | 窗口配置变化：新增、删除窗口，窗口切换 buffer，或窗口尺寸变化 | 无参数 | 每个显示该 buffer 的窗口调用一次，临时选中该窗口 |
+| =window-size-change-functions= | 窗口新增、切换 buffer，或 total/body 尺寸变化 | 全局调用传 frame；buffer-local 调用传 window | 每个显示该 buffer 且发生变化的窗口调用一次，buffer 为 current |
+| =pre-redisplay-functions= | 每次 redisplay 前，窗口即将重绘时 | window | 每个即将重绘的窗口调用一次，buffer 为 current |
+
+几个关键点：
+
+- =window-configuration-change-hook= 是“配置变化”级别的 hook，回调没有参数，buffer-local 调用时会临时选中对应窗口。
+- =window-size-change-functions= 关注窗口尺寸和窗口显示 buffer 的变化；buffer-local 调用时会直接把 window 作为参数传入。
+- =pre-redisplay-functions= 不要求窗口配置或尺寸发生变化，只要窗口将要重绘就会触发，因此最细粒度，但运行也最频繁。
+
+* window-configuration-change-hook
+
+文档中的行为是：窗口配置变化后，在 redisplay 期间触发。当 hook 是 buffer-local 时，如果某个窗口显示该 buffer，且 frame 上至少有一个窗口被新增、删除、切换 buffer 或改变了 total/body 尺寸，就会对该窗口调用一次，并在调用时临时选中该窗口。
+
+它的特点是：
+
+- 回调无参数，经常需要通过 =selected-window= 或 =window-list= 自己判断处理哪个窗口。
+- 能感知窗口被删除、新增，以及 frame 级别的窗口布局变化。
+- 历史上常用于整体窗口布局调整、某些老版本 Emacs 下的 margin/居中逻辑。
+
+缺点也很明显：粒度偏粗，回调拿不到明确的 window 参数；如果只是想针对某个窗口的宽度做处理，代码会显得绕。
+
+* window-size-change-functions
+
+这是一个 abnormal hook。文档说明：
+
+- buffer-local 函数会在每个显示对应 buffer、且该窗口被新增、切换 buffer 或尺寸变化时调用，参数是 window，且该 buffer 临时成为 current buffer。
+- 默认值里的函数按 frame 调用，参数是 frame。
+
+因此它特别适合“窗口尺寸决定显示效果”的场景，例如：
+
+- 根据窗口宽度动态调整左右 margin，使正文居中；
+- 根据宽度决定是否隐藏某些 UI 元素；
+- 字体缩放、分屏后重新计算窗口布局；
+- olivetti-mode 的居中就是挂在 buffer-local 的 =window-size-change-functions= 上。
+- 上游 emacs-dashboard 包也在 =dashboard-setup-startup-hook= 中全局添加了 =window-size-change-functions= 来响应窗口尺寸变化，另外配合 =window-setup-hook= 做初始化适配。
+- 我们自己的 Dashboard 实现同样使用 buffer-local 的 =window-size-change-functions= ，结合 =dashboard-mode= 中的显式 resize 调用完成居中。
+
+典型写法：
+
+#+begin_src emacs-lisp
+(defun my-center-window (window)
+  "根据窗口宽度调整左右 margin。"
+  (let* ((width (window-total-width window))
+         (margin (max 0 (/ (- width 80) 2))))
+    (unless (equal (window-margins window) (cons margin margin))
+      (set-window-margins window margin margin))))
+
+(add-hook 'window-size-change-functions #'my-center-window nil t)
+#+end_src
+
+注意：如果是 buffer-local hook，回调参数是 window；如果加在默认值（全局）上，回调参数是 frame。两种添加方式的函数参数约定不同，不能混用。
+
+* pre-redisplay-functions
+
+文档说明它在每个将要重绘的窗口上、redisplay 之前运行，参数是 window，运行期间该窗口的 buffer 是 current buffer。
+
+它和前两者的区别是：
+
+- 不要求窗口尺寸或配置真正发生变化；
+- 每次 redisplay 都可能运行，频率最高；
+- 更适合处理“和当前显示状态相关、每次重绘都可能需要校正”的逻辑，例如根据 buffer 内容或显示状态动态调整显示，而不只是窗口大小变化。
+
+一个重绘前检查 margin 的示例如下：
+
+#+begin_src emacs-lisp
+(defun my-center-before-redisplay (_window)
+  "重绘前确保窗口 margin 正确。"
+  (dolist (window (get-buffer-window-list (current-buffer) nil t))
+    (let* ((want (max 0 (/ (- (window-total-width window) 60) 2)))
+           (margins (window-margins window)))
+      (when (or (/= (or (car margins) 0) want)
+                (/= (or (cdr margins) 0) want))
+        (ignore-errors
+          (let (window-configuration-change-hook)
+            (set-window-margins window want want)))))))
+
+(add-hook 'pre-redisplay-functions #'my-center-before-redisplay nil t)
+#+end_src
+
+因为会在每次 redisplay 前调用，回调应该尽量轻量、幂等：先比较当前状态，只有确实需要修改时才调用 =set-window-margins= 等开销较大的操作，避免重复设置引发额外重绘或递归触发。
+
+* 怎么选
+
+可以把选择标准简化成三句话：
+
+- 需要响应窗口新增、删除、布局变化，且逻辑偏 frame/全局：优先考虑 =window-configuration-change-hook= ，但要接受无参数和较粗的粒度。
+- 需要根据窗口尺寸或窗口显示状态调整显示，尤其是 buffer-local 的 margin/居中：优先用 =window-size-change-functions= ，参数明确、触发频率适中；olivetti、emacs-dashboard 以及当前自定义 Dashboard 都采用这一方案。
+- 需要每次重绘前校正和当前显示强相关的状态，且能保证回调足够轻量：用 =pre-redisplay-functions= 。
+
+对于正文居中这类需求：
+
+- 如果只关心窗口尺寸变化后的重新计算， =window-size-change-functions= 更直接；
+- 如果还想覆盖“窗口没有尺寸变化、但显示状态/内容变化也需要重算”的情况， =pre-redisplay-functions= 更全面；
+- 两者都配合 buffer-local 的 =add-hook= 使用，避免污染全局。
+
+另外，无论是哪种 hook，都要注意不要直接在回调里做重操作；修改 margin、窗口参数等操作可能影响后续 redisplay，必要时用状态判断或 =window-configuration-change-hook= 的临时屏蔽来避免循环触发。
