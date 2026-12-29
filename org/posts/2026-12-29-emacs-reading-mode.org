@@ -1,0 +1,208 @@
+#+TITLE: Emacs 阅读模式：+reading-mode
+#+AUTHOR: Chuck
+#+DESCRIPTION: 介绍 Emacs 中一个轻量的阅读模式实现：通过窗口 margin 居中正文、隐藏 mode line、启用 visual-line-mode，并利用 buffer-local 的 window-size-change-functions 响应窗口尺寸变化。
+#+FILETAGS: :Emacs:
+#+DATE: <2026-12-29 Tue 11:00>
+#+LANGUAGE: zh
+
+平时在宽屏上阅读文档或写文章时，窗口横向空间往往用不满，文本会从屏幕左边一直延伸到右边，长行阅读体验并不好。之前介绍过 Emacs 窗口变化相关的几个 hook；最近把阅读模式整理成了一个小的自定义实现 =+reading-mode= ，这里记录一下它的设计思路和实现方式。
+
+* 目标
+
+=+reading-mode= 希望保持简单，只做几件事：
+
+- 根据窗口宽度计算左右 margin，把正文限制在合适的宽度并居中；
+- 隐藏当前 buffer 的 mode line，减少视觉干扰；
+- 启用 =visual-line-mode= ，让长行在窗口边缘换行而不是水平滚动；
+- 窗口尺寸变化时自动重新计算 margin；
+- 关闭模式时恢复原来的 margin、mode line 和 =visual-line-mode= 状态。
+
+默认目标宽度通过 =+reading-mode-width= 控制：
+
+#+begin_src emacs-lisp
+(defcustom +reading-mode-width 100
+  "Target content width in columns for `+reading-mode'.
+Window margins are computed symmetrically so the text body stays near this width when
+the window is wide enough."
+  :type 'integer
+  :group 'editing)
+#+end_src
+
+实际宽度可以根据使用场景调整：纯阅读时 80 到 100 列比较舒适；写作时也可以和 =fill-column= 保持一致。
+
+* 居中的实现
+
+窗口 margin 是 Emacs 原生支持的机制。给定窗口总宽度 =window-total-width= ，如果目标正文宽度是 100 列，那么左右 margin 就分别是：
+
+#+begin_src emacs-lisp
+(max 0 (/ (- (window-total-width win) +reading-mode-width) 2))
+#+end_src
+
+左右各加一个 margin 后，正文就会落在窗口中间；窗口不够宽时，结果截断为 0，不会出现负数 margin。相比直接修改窗口宽度，设置 margin 不会改变窗口本身的分屏布局，也更容易恢复。
+
+核心的 resize 函数如下：
+
+#+begin_src emacs-lisp
+(defun +reading-mode--resize (&optional window)
+  "Center the current buffer in WINDOW or all its windows.
+WINDOW is passed by `window-size-change-functions'.  When called without a window, all
+windows displaying the current buffer are processed.  Each window's original margins
+are saved once so that disabling `+reading-mode' can restore them."
+  (dolist (win (if (windowp window)
+                   (list window)
+                 (get-buffer-window-list (current-buffer) nil t)))
+    (let ((margins (window-margins win)))
+      (unless (assq win +reading-mode--saved-margins)
+        (push (list win (car margins) (cdr margins)) +reading-mode--saved-margins))
+      (let ((want (max 0 (/ (- (window-total-width win) +reading-mode-width) 2))))
+        (when (or (/= (or (car margins) 0) want)
+                  (/= (or (cdr margins) 0) want))
+          (ignore-errors
+            (let (window-configuration-change-hook)
+              (set-window-margins win want want))))))))
+#+end_src
+
+这里有几个细节：
+
+- 函数既接受可选的 =window= 参数，也可以无参数调用。窗口尺寸变化时 hook 会传入具体的 window；首次启用模式时则遍历当前 buffer 的所有窗口。
+- 每个窗口第一次被处理时，把原来的左右 margin 保存到 =+reading-mode--saved-margins= 。后续窗口尺寸变化时不会重复覆盖这份记录，关闭模式时才能准确恢复。
+- 修改 margin 前先比较当前值，避免无意义的重复设置。
+- 用 =ignore-errors= 包裹 =set-window-margins= ，避免个别窗口或终端环境下设置失败导致整个 hook 报错。
+- 临时用 =let= 绑定 =window-configuration-change-hook= 为 =nil= ，防止设置 margin 过程中触发不必要的窗口配置 hook。
+
+* 使用 window-size-change-functions
+
+居中逻辑选择挂在 buffer-local 的 =window-size-change-functions= 上：
+
+#+begin_src emacs-lisp
+(add-hook 'window-size-change-functions #'+reading-mode--resize nil t)
+#+end_src
+
+这个 hook 的特点是：
+
+- buffer-local 模式下，回调参数正好是发生变化的 window，适合这种按窗口计算 margin 的逻辑；
+- 窗口新增、切换 buffer 或尺寸变化时都会触发；
+- 相比 =pre-redisplay-functions= ，它不在每次 redisplay 前运行，频率更可控。
+
+前面的文章对比过几个窗口 hook 的触发时机；对于这种“窗口宽度决定排版”的场景， =window-size-change-functions= 是比较直接的选择。
+
+* 隐藏 mode line 与视觉换行
+
+隐藏 mode line 只需要把当前 buffer 的局部变量设为 nil：
+
+#+begin_src emacs-lisp
+(setq-local mode-line-format nil)
+#+end_src
+
+关闭模式时用 =kill-local-variable= 删除这个局部绑定，就会恢复原来的 mode line 设置，而不会影响其他 buffer：
+
+#+begin_src emacs-lisp
+(kill-local-variable 'mode-line-format)
+#+end_src
+
+=visual-line-mode= 可能会启用也可能原本就启用，因此启用阅读模式前先保存它的状态：
+
+#+begin_src emacs-lisp
+(setq +reading-mode--saved-visual-line visual-line-mode)
+#+end_src
+
+启用时打开 =visual-line-mode= ，关闭时根据保存值决定是重新打开还是关闭，避免误改用户原有的设置。
+
+* 完整实现
+
+#+begin_src emacs-lisp
+(defcustom +reading-mode-width 100
+  "Target content width in columns for `+reading-mode'.
+Window margins are computed symmetrically so the text body stays near this width when
+the window is wide enough."
+  :type 'integer
+  :group 'editing)
+
+(defvar-local +reading-mode--saved-visual-line nil
+  "Value of `visual-line-mode' when `+reading-mode' was enabled.")
+
+(defvar-local +reading-mode--saved-margins nil
+  "Alist of (WINDOW LEFT RIGHT) margins saved by `+reading-mode'.")
+
+(defun +reading-mode--resize (&optional window)
+  "Center the current buffer in WINDOW or all its windows.
+WINDOW is passed by `window-size-change-functions'.  When called without a window, all
+windows displaying the current buffer are processed.  Each window's original margins
+are saved once so that disabling `+reading-mode' can restore them."
+  (dolist (win (if (windowp window)
+                   (list window)
+                 (get-buffer-window-list (current-buffer) nil t)))
+    (let ((margins (window-margins win)))
+      (unless (assq win +reading-mode--saved-margins)
+        (push (list win (car margins) (cdr margins)) +reading-mode--saved-margins))
+      (let ((want (max 0 (/ (- (window-total-width win) +reading-mode-width) 2))))
+        (when (or (/= (or (car margins) 0) want)
+                  (/= (or (cdr margins) 0) want))
+          (ignore-errors
+            (let (window-configuration-change-hook)
+              (set-window-margins win want want))))))))
+
+(define-minor-mode +reading-mode
+  "Minor mode for comfortable reading and writing.
+When enabled, center the current buffer using balanced window margins around
+`+reading-mode-width', hide the mode line, enable `visual-line-mode', and keep margins
+updated through buffer-local `window-size-change-functions'.  When disabled, restore the
+original window margins, mode line, and `visual-line-mode' state."
+  :lighter " Read"
+  (if +reading-mode
+      (progn
+        (setq +reading-mode--saved-visual-line visual-line-mode)
+        (setq-local mode-line-format nil)
+        (setq +reading-mode--saved-margins nil)
+        (+reading-mode--resize)
+        (add-hook 'window-size-change-functions #'+reading-mode--resize nil t)
+        (visual-line-mode 1))
+    (remove-hook 'window-size-change-functions #'+reading-mode--resize t)
+    (pcase-dolist (`(,window ,left ,right) +reading-mode--saved-margins)
+      (when (window-live-p window)
+        (set-window-margins window left right)))
+    (setq +reading-mode--saved-margins nil)
+    (kill-local-variable 'mode-line-format)
+    (if +reading-mode--saved-visual-line
+        (visual-line-mode 1)
+      (visual-line-mode -1))
+    (setq +reading-mode--saved-visual-line nil)))
+#+end_src
+
+关闭模式时：
+
+- 移除 buffer-local 的 =window-size-change-functions= hook；
+- 遍历保存的窗口列表，只恢复仍然存活的窗口的 margin；
+- 清空保存的状态；
+- 取消局部 =mode-line-format= 绑定；
+- 恢复原来的 =visual-line-mode= 状态。
+
+* 使用方式
+
+直接执行：
+
+#+begin_src text
+M-x +reading-mode
+#+end_src
+
+也可以按需绑定到常用键，例如在文本、Org 或 Markdown 模式中：
+
+#+begin_src emacs-lisp
+(keymap-set text-mode-map "C-c r" #'+reading-mode)
+(with-eval-after-load 'org
+  (keymap-set org-mode-map "C-c r" #'+reading-mode))
+(with-eval-after-load 'markdown-mode
+  (keymap-set markdown-mode-map "C-c r" #'+reading-mode))
+#+end_src
+
+如果希望调整宽度，可以设置：
+
+#+begin_src emacs-lisp
+(setq +reading-mode-width 100)
+#+end_src
+
+* 与 olivetti 的取舍
+
+之前用过 =olivetti= ，它功能更完整，支持设置正文宽度、左右 margin 分配等。不过这个场景只需要简单的居中、隐藏 mode line 和自动换行，自己实现可以减少外部依赖，也方便按自己的习惯调整。
+
+如果后续需要更复杂的排版能力，例如按 buffer 单独设置宽度、和 =visual-fill-column= 深度配合、或者更精细的多窗口管理，再考虑使用 =olivetti= 或 =visual-fill-column= 也不迟。对于当前的阅读和写作需求， =+reading-mode= 已经足够轻量实用。
