@@ -1,0 +1,92 @@
+<!doctype html><html lang=zh class=scroll-smooth><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Emacs 阅读模式：+reading-mode</title><meta name=description content="介绍 Emacs 中一个轻量的阅读模式实现：通过窗口 margin 居中正文、隐藏 mode line、启用 visual-line-mode，并利用 buffer-local 的 window-size-change-functions 响应窗口尺寸变化。"><meta name=keywords content=Emacs><link rel=apple-touch-icon sizes=180x180 href=/apple-touch-icon.png><link rel=icon type=image/png sizes=32x32 href=/favicon-32x32.png><link rel=icon type=image/png sizes=16x16 href=/favicon-16x16.png><link rel=manifest href=/site.webmanifest><link rel=stylesheet type=text/css href=/css/main.bundle.min.css><script type=text/javascript src=/js/appearance.min.js></script><script defer type=text/javascript src=/js/main.bundle.min.js></script><body> <header class=header> <div class=site-header> <a class=site-title href=/>Chuck</a> <div class=site-nav> <div id=menu-list class=main-menu> <a href=/posts/>Posts</a> <a href=/projects/>Projects</a> <a href=/about/>About</a> </div> <button aria-label=Search onclick="window.location.href='/search/';"> <svg width=20 height=20 viewbox="0 0 24 24"> <path fill=currentcolor d="M23.822 20.88l-6.353-6.354c.93-1.465 1.467-3.2 1.467-5.059.001-5.219-4.247-9.467-9.468-9.467s-9.468 4.248-9.468 9.468c0 5.221 4.247 9.469 9.468 9.469 1.768 0 3.421-.487 4.839-1.333l6.396 6.396 3.119-3.12zm-20.294-11.412c0-3.273 2.665-5.938 5.939-5.938 3.275 0 5.94 2.664 5.94 5.938 0 3.275-2.665 5.939-5.94 5.939-3.274 0-5.939-2.664-5.939-5.939z" /> </svg> </button> <button id=appearance-switcher aria-label="Appearance Switcher"> <svg id=moon width=20 height=20 viewbox="0 0 512 512"> <path fill=currentcolor d="M32 256C32 132.2 132.3 32 255.8 32c11.36.0 29.7 1.668 40.9 3.746 9.616 1.777 11.75 14.63 3.279 19.44C245 86.5 211.2 144.6 211.2 207.8c0 109.7 99.71 193 208.3 172.3 9.561-1.805 16.28 9.324 10.11 16.95C387.9 448.6 324.8 480 255.8 480 132.1 480 32 379.6 32 256z"> </path> </svg> <svg id=sun width=20 height=20 viewbox="0 0 512 512"> <path fill=currentcolor d="M256 159.1c-53.02.0-95.1 42.98-95.1 95.1s41.2 96.9 95.1 96.9 95.1-42.98 95.1-95.1S309 159.1 256 159.1zM509.3 347l-63.2-91.9 63.15-91.01c6.332-9.125 1.104-21.74-9.826-23.72l-109-19.7-19.7-109c-1.975-10.93-14.59-16.16-23.72-9.824L256 65.89 164.1 2.736c-9.125-6.332-21.74-1.107-23.72 9.824L121.6 121.6 12.56 141.3C1.633 143.2-3.596 155.9 2.736 164.1L65.89 256 2.74 347.01c-6.332 9.125-1.105 21.74 9.824 23.72l109 19.7 19.7 109c1.975 10.93 14.59 16.16 23.72 9.824L256 446.1l91.01 63.15c9.127 6.334 21.75 1.107 23.72-9.822l19.7-109 109-19.7C510.4 368.8 515.6 356.1 509.3 347zM256 383.1c-70.69.0-127.1-57.31-127.1-127.1.0-70.69 57.31-127.1 127.1-127.1S383.1 186.2 383.1 256c0 70.7-56.4 127.1-127.1 127.1z"> </path> </svg> </button> <button id=menu-button aria-label=Menu> <svg width=20 height=20 viewbox="0 0 448 512"> <path fill=currentcolor d="M0 96C0 78.33 14.33 64 32 64H416c17.7.0 32 14.33 32 32 0 17.7-14.3 32-32 32H32C14.33 128 0 113.7.0 96zM0 256c0-17.7 14.33-32 32-32H416c17.7.0 32 14.3 32 32s-14.3 32-32 32H32c-17.67.0-32-14.3-32-32zM416 448H32c-17.67.0-32-14.3-32-32s14.33-32 32-32H416c17.7.0 32 14.3 32 32s-14.3 32-32 32z"> </path> </svg> </button> </div> </div> </header> <main class=main data-pagefind-body> <article class=article> <div class=article-header> <h1 class=article-title>Emacs 阅读模式：+reading-mode</h1> <div class=article-meta><span>Dec 29, 2026</span> <span class=article-tags> <a href=/tags/emacs.html>Emacs</a> </span> </div> </div> <div class=article-content> <nav> <details id=table-of-contents role=doc-toc> <summary>Table of Contents</summary> <div id=text-table-of-contents role=doc-toc> <ul> <li><a href=#目标>目标</a></li> <li><a href=#居中的实现>居中的实现</a></li> <li><a href=#使用-window-size-change-functions>使用 window-size-change-functions</a></li> <li><a href=#隐藏-mode-line-与视觉换行>隐藏 mode line 与视觉换行</a></li> <li><a href=#完整实现>完整实现</a></li> <li><a href=#使用方式>使用方式</a></li> <li><a href=#与-olivetti-的取舍>与 olivetti 的取舍</a></li> </ul> </div> </details> </nav> <div class=content> <p> 平时在宽屏上阅读文档或写文章时，窗口横向空间往往用不满，文本会从屏幕左边一直延伸到右边，长行阅读体验并不好。之前介绍过 Emacs 窗口变化相关的几个 hook；最近把阅读模式整理成了一个小的自定义实现 <code>+reading-mode</code> ，这里记录一下它的设计思路和实现方式。 </p> <section id=outline-container-目标 class=outline-2> <h2 id=目标>目标</h2> <div class=outline-text-2 id=text-目标> <p> <code>+reading-mode</code> 希望保持简单，只做几件事： </p> <ul class=org-ul> <li>根据窗口宽度计算左右 margin，把正文限制在合适的宽度并居中；</li> <li>隐藏当前 buffer 的 mode line，减少视觉干扰；</li> <li>启用 <code>visual-line-mode</code> ，让长行在窗口边缘换行而不是水平滚动；</li> <li>窗口尺寸变化时自动重新计算 margin；</li> <li>关闭模式时恢复原来的 margin、mode line 和 <code>visual-line-mode</code> 状态。</li> </ul> <p> 默认目标宽度通过 <code>+reading-mode-width</code> 控制： </p> <div class=org-src-container> <pre class="src src-emacs-lisp"><code>(<span class=org-keyword>defcustom</span> <span class=org-variable-name>+reading-mode-width</span> 100
+  <span class=org-doc>"Target content width in columns for `</span><span class=org-doc><span class=org-constant>+reading-mode</span></span><span class=org-doc>'.
+Window margins are computed symmetrically so the text body stays near this width when
+the window is wide enough."</span>
+  <span class=org-builtin>:type</span> 'integer
+  <span class=org-builtin>:group</span> 'editing)
+</code></pre> </div> <p> 实际宽度可以根据使用场景调整：纯阅读时 80 到 100 列比较舒适；写作时也可以和 <code>fill-column</code> 保持一致。 </p> </div> </section> <section id=outline-container-居中的实现 class=outline-2> <h2 id=居中的实现>居中的实现</h2> <div class=outline-text-2 id=text-居中的实现> <p> 窗口 margin 是 Emacs 原生支持的机制。给定窗口总宽度 <code>window-total-width</code> ，如果目标正文宽度是 100 列，那么左右 margin 就分别是： </p> <div class=org-src-container> <pre class="src src-emacs-lisp"><code>(max 0 (/ (- (window-total-width win) +reading-mode-width) 2))
+</code></pre> </div> <p> 左右各加一个 margin 后，正文就会落在窗口中间；窗口不够宽时，结果截断为 0，不会出现负数 margin。相比直接修改窗口宽度，设置 margin 不会改变窗口本身的分屏布局，也更容易恢复。 </p> <p> 核心的 resize 函数如下： </p> <div class=org-src-container> <pre class="src src-emacs-lisp"><code>(<span class=org-keyword>defun</span> <span class=org-function-name>+reading-mode--resize</span> (<span class=org-type>&amp;optional</span> window)
+  <span class=org-doc>"Center the current buffer in WINDOW or all its windows.
+WINDOW is passed by `</span><span class=org-doc><span class=org-constant>window-size-change-functions</span></span><span class=org-doc>'.  When called without a window, all
+windows displaying the current buffer are processed.  Each window's original margins
+are saved once so that disabling `</span><span class=org-doc><span class=org-constant>+reading-mode</span></span><span class=org-doc>' can restore them."</span>
+  (<span class=org-keyword>dolist</span> (win (<span class=org-keyword>if</span> (windowp window)
+                   (list window)
+                 (get-buffer-window-list (current-buffer) nil t)))
+    (<span class=org-keyword>let</span> ((margins (window-margins win)))
+      (<span class=org-keyword>unless</span> (assq win +reading-mode--saved-margins)
+        (<span class=org-keyword>push</span> (list win (car margins) (cdr margins)) +reading-mode--saved-margins))
+      (<span class=org-keyword>let</span> ((want (max 0 (/ (- (window-total-width win) +reading-mode-width) 2))))
+        (<span class=org-keyword>when</span> (<span class=org-keyword>or</span> (/= (<span class=org-keyword>or</span> (car margins) 0) want)
+                  (/= (<span class=org-keyword>or</span> (cdr margins) 0) want))
+          (<span class=org-keyword>ignore-errors</span>
+            (<span class=org-keyword>let</span> (window-configuration-change-hook)
+              (set-window-margins win want want))))))))
+</code></pre> </div> <p> 这里有几个细节： </p> <ul class=org-ul> <li>函数既接受可选的 <code>window</code> 参数，也可以无参数调用。窗口尺寸变化时 hook 会传入具体的 window；首次启用模式时则遍历当前 buffer 的所有窗口。</li> <li>每个窗口第一次被处理时，把原来的左右 margin 保存到 <code>+reading-mode--saved-margins</code> 。后续窗口尺寸变化时不会重复覆盖这份记录，关闭模式时才能准确恢复。</li> <li>修改 margin 前先比较当前值，避免无意义的重复设置。</li> <li>用 <code>ignore-errors</code> 包裹 <code>set-window-margins</code> ，避免个别窗口或终端环境下设置失败导致整个 hook 报错。</li> <li>临时用 <code>let</code> 绑定 <code>window-configuration-change-hook</code> 为 <code>nil</code> ，防止设置 margin 过程中触发不必要的窗口配置 hook。</li> </ul> </div> </section> <section id=outline-container-使用-window-size-change-functions class=outline-2> <h2 id=使用-window-size-change-functions>使用 window-size-change-functions</h2> <div class=outline-text-2 id=text-使用-window-size-change-functions> <p> 居中逻辑选择挂在 buffer-local 的 <code>window-size-change-functions</code> 上： </p> <div class=org-src-container> <pre class="src src-emacs-lisp"><code>(add-hook 'window-size-change-functions #'+reading-mode--resize nil t)
+</code></pre> </div> <p> 这个 hook 的特点是： </p> <ul class=org-ul> <li>buffer-local 模式下，回调参数正好是发生变化的 window，适合这种按窗口计算 margin 的逻辑；</li> <li>窗口新增、切换 buffer 或尺寸变化时都会触发；</li> <li>相比 <code>pre-redisplay-functions</code> ，它不在每次 redisplay 前运行，频率更可控。</li> </ul> <p> 前面的文章对比过几个窗口 hook 的触发时机；对于这种“窗口宽度决定排版”的场景， <code>window-size-change-functions</code> 是比较直接的选择。 </p> </div> </section> <section id=outline-container-隐藏-mode-line-与视觉换行 class=outline-2> <h2 id=隐藏-mode-line-与视觉换行>隐藏 mode line 与视觉换行</h2> <div class=outline-text-2 id=text-隐藏-mode-line-与视觉换行> <p> 隐藏 mode line 只需要把当前 buffer 的局部变量设为 nil： </p> <div class=org-src-container> <pre class="src src-emacs-lisp"><code>(<span class=org-keyword>setq-local</span> mode-line-format nil)
+</code></pre> </div> <p> 关闭模式时用 <code>kill-local-variable</code> 删除这个局部绑定，就会恢复原来的 mode line 设置，而不会影响其他 buffer： </p> <div class=org-src-container> <pre class="src src-emacs-lisp"><code>(kill-local-variable 'mode-line-format)
+</code></pre> </div> <p> <code>visual-line-mode</code> 可能会启用也可能原本就启用，因此启用阅读模式前先保存它的状态： </p> <div class=org-src-container> <pre class="src src-emacs-lisp"><code>(<span class=org-keyword>setq</span> +reading-mode--saved-visual-line visual-line-mode)
+</code></pre> </div> <p> 启用时打开 <code>visual-line-mode</code> ，关闭时根据保存值决定是重新打开还是关闭，避免误改用户原有的设置。 </p> </div> </section> <section id=outline-container-完整实现 class=outline-2> <h2 id=完整实现>完整实现</h2> <div class=outline-text-2 id=text-完整实现> <div class=org-src-container> <pre class="src src-emacs-lisp"><code>(<span class=org-keyword>defcustom</span> <span class=org-variable-name>+reading-mode-width</span> 100
+  <span class=org-doc>"Target content width in columns for `</span><span class=org-doc><span class=org-constant>+reading-mode</span></span><span class=org-doc>'.
+Window margins are computed symmetrically so the text body stays near this width when
+the window is wide enough."</span>
+  <span class=org-builtin>:type</span> 'integer
+  <span class=org-builtin>:group</span> 'editing)
+
+(<span class=org-keyword>defvar-local</span> <span class=org-variable-name>+reading-mode--saved-visual-line</span> nil
+  <span class=org-doc>"Value of `</span><span class=org-doc><span class=org-constant>visual-line-mode</span></span><span class=org-doc>' when `</span><span class=org-doc><span class=org-constant>+reading-mode</span></span><span class=org-doc>' was enabled."</span>)
+
+(<span class=org-keyword>defvar-local</span> <span class=org-variable-name>+reading-mode--saved-margins</span> nil
+  <span class=org-doc>"Alist of (WINDOW LEFT RIGHT) margins saved by `</span><span class=org-doc><span class=org-constant>+reading-mode</span></span><span class=org-doc>'."</span>)
+
+(<span class=org-keyword>defun</span> <span class=org-function-name>+reading-mode--resize</span> (<span class=org-type>&amp;optional</span> window)
+  <span class=org-doc>"Center the current buffer in WINDOW or all its windows.
+WINDOW is passed by `</span><span class=org-doc><span class=org-constant>window-size-change-functions</span></span><span class=org-doc>'.  When called without a window, all
+windows displaying the current buffer are processed.  Each window's original margins
+are saved once so that disabling `</span><span class=org-doc><span class=org-constant>+reading-mode</span></span><span class=org-doc>' can restore them."</span>
+  (<span class=org-keyword>dolist</span> (win (<span class=org-keyword>if</span> (windowp window)
+                   (list window)
+                 (get-buffer-window-list (current-buffer) nil t)))
+    (<span class=org-keyword>let</span> ((margins (window-margins win)))
+      (<span class=org-keyword>unless</span> (assq win +reading-mode--saved-margins)
+        (<span class=org-keyword>push</span> (list win (car margins) (cdr margins)) +reading-mode--saved-margins))
+      (<span class=org-keyword>let</span> ((want (max 0 (/ (- (window-total-width win) +reading-mode-width) 2))))
+        (<span class=org-keyword>when</span> (<span class=org-keyword>or</span> (/= (<span class=org-keyword>or</span> (car margins) 0) want)
+                  (/= (<span class=org-keyword>or</span> (cdr margins) 0) want))
+          (<span class=org-keyword>ignore-errors</span>
+            (<span class=org-keyword>let</span> (window-configuration-change-hook)
+              (set-window-margins win want want))))))))
+
+(<span class=org-keyword>define-minor-mode</span> <span class=org-function-name>+reading-mode</span>
+  <span class=org-doc>"Minor mode for comfortable reading and writing.
+When enabled, center the current buffer using balanced window margins around
+`</span><span class=org-doc><span class=org-constant>+reading-mode-width</span></span><span class=org-doc>', hide the mode line, enable `</span><span class=org-doc><span class=org-constant>visual-line-mode</span></span><span class=org-doc>', and keep margins
+updated through buffer-local `</span><span class=org-doc><span class=org-constant>window-size-change-functions</span></span><span class=org-doc>'.  When disabled, restore the
+original window margins, mode line, and `</span><span class=org-doc><span class=org-constant>visual-line-mode</span></span><span class=org-doc>' state."</span>
+  <span class=org-builtin>:lighter</span> <span class=org-string>" Read"</span>
+  (<span class=org-keyword>if</span> +reading-mode
+      (<span class=org-keyword>progn</span>
+        (<span class=org-keyword>setq</span> +reading-mode--saved-visual-line visual-line-mode)
+        (<span class=org-keyword>setq-local</span> mode-line-format nil)
+        (<span class=org-keyword>setq</span> +reading-mode--saved-margins nil)
+        (+reading-mode--resize)
+        (add-hook 'window-size-change-functions #'+reading-mode--resize nil t)
+        (visual-line-mode 1))
+    (remove-hook 'window-size-change-functions #'+reading-mode--resize t)
+    (<span class=org-keyword>pcase-dolist</span> (`(,window ,left ,right) +reading-mode--saved-margins)
+      (<span class=org-keyword>when</span> (window-live-p window)
+        (set-window-margins window left right)))
+    (<span class=org-keyword>setq</span> +reading-mode--saved-margins nil)
+    (kill-local-variable 'mode-line-format)
+    (<span class=org-keyword>if</span> +reading-mode--saved-visual-line
+        (visual-line-mode 1)
+      (visual-line-mode -1))
+    (<span class=org-keyword>setq</span> +reading-mode--saved-visual-line nil)))
+</code></pre> </div> <p> 关闭模式时： </p> <ul class=org-ul> <li>移除 buffer-local 的 <code>window-size-change-functions</code> hook；</li> <li>遍历保存的窗口列表，只恢复仍然存活的窗口的 margin；</li> <li>清空保存的状态；</li> <li>取消局部 <code>mode-line-format</code> 绑定；</li> <li>恢复原来的 <code>visual-line-mode</code> 状态。</li> </ul> </div> </section> <section id=outline-container-使用方式 class=outline-2> <h2 id=使用方式>使用方式</h2> <div class=outline-text-2 id=text-使用方式> <p> 直接执行： </p> <div class=org-src-container> <pre class="src src-text"><code>M-x +reading-mode
+</code></pre> </div> <p> 也可以按需绑定到常用键，例如在文本、Org 或 Markdown 模式中： </p> <div class=org-src-container> <pre class="src src-emacs-lisp"><code>(keymap-set text-mode-map <span class=org-string>"C-c r"</span> #'+reading-mode)
+(<span class=org-keyword>with-eval-after-load</span> 'org
+  (keymap-set org-mode-map <span class=org-string>"C-c r"</span> #'+reading-mode))
+(<span class=org-keyword>with-eval-after-load</span> 'markdown-mode
+  (keymap-set markdown-mode-map <span class=org-string>"C-c r"</span> #'+reading-mode))
+</code></pre> </div> <p> 如果希望调整宽度，可以设置： </p> <div class=org-src-container> <pre class="src src-emacs-lisp"><code>(<span class=org-keyword>setq</span> +reading-mode-width 100)
+</code></pre> </div> </div> </section> <section id=outline-container-与-olivetti-的取舍 class=outline-2> <h2 id=与-olivetti-的取舍>与 olivetti 的取舍</h2> <div class=outline-text-2 id=text-与-olivetti-的取舍> <p> 之前用过 <code>olivetti</code> ，它功能更完整，支持设置正文宽度、左右 margin 分配等。不过这个场景只需要简单的居中、隐藏 mode line 和自动换行，自己实现可以减少外部依赖，也方便按自己的习惯调整。 </p> <p> 如果后续需要更复杂的排版能力，例如按 buffer 单独设置宽度、和 <code>visual-fill-column</code> 深度配合、或者更精细的多窗口管理，再考虑使用 <code>olivetti</code> 或 <code>visual-fill-column</code> 也不迟。对于当前的阅读和写作需求， <code>+reading-mode</code> 已经足够轻量实用。 </p> </div> </section> </div> </div> </article> </main> <footer class=footer> <div class=site-footer> <div class=footer-menu> <a href=/tags/>Tags</a> <a href=/about/>Authors</a> </div> <div class=footer-content> <p>&copy 2026 <a href=/>Chuck</a></p> <p>Powered by <a href=https://www.gnu.org/software/emacs/>Emacs</a></p> </div> </div> <a href=#top class=top-link id=top-link style=visibility:hidden;opacity:0> <svg xmlns=http://www.w3.org/2000/svg height=24px width=24px viewbox="0 -960 960 960" fill=currentcolor> <path d="M440-160v-487L216-423l-56-57 320-320 320 320-56 57-224-224v487h-80Z" /> </svg> </a> </footer> 

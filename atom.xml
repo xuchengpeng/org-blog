@@ -3,10 +3,19 @@
   <title>Chuck</title>
   <subtitle>Personal website, powered by Emacs &amp; Org mode.</subtitle>
   <id>https://xuchengpeng.cn/</id>
-  <updated>2026-12-28T10:00:00Z</updated>
+  <updated>2026-12-29T11:00:00Z</updated>
   <link href="https://xuchengpeng.cn/" rel="alternate" type="text/html"/>
   <link href="https://xuchengpeng.cn/atom.xml" rel="self" type="application/atom+xml"/>
   <author><name>Chuck</name></author>
+  <entry>
+    <title>Emacs 阅读模式：+reading-mode</title>
+    <id>https://xuchengpeng.cn/posts/2026-12-29-emacs-reading-mode.html</id>
+    <link href="https://xuchengpeng.cn/posts/2026-12-29-emacs-reading-mode.html" rel="alternate" type="text/html"/>
+    <published>2026-12-29T11:00:00Z</published>
+    <updated>2026-12-29T11:00:00Z</updated>
+    <category term="Emacs"/>
+    <summary>介绍 Emacs 中一个轻量的阅读模式实现：通过窗口 margin 居中正文、隐藏 mode line、启用 visual-line-mode，并利用 buffer-local 的 window-size-change-functions 响应窗口尺寸变化。</summary>
+  </entry>
   <entry>
     <title>Emacs 窗口变化 Hook 的区别与使用场景</title>
     <id>https://xuchengpeng.cn/posts/2026-12-28-emacs-window-change-hooks.html</id>
@@ -187,14 +196,5 @@
     <category term="Emacs"/>
     <category term="Org"/>
     <summary>Org 在导出代码块时可以通过参数控制导出的内容</summary>
-  </entry>
-  <entry>
-    <title>tar 解压 tar.zst 失败</title>
-    <id>https://xuchengpeng.cn/posts/2026-12-01-decompress-tar-zst-failed-with-tar.html</id>
-    <link href="https://xuchengpeng.cn/posts/2026-12-01-decompress-tar-zst-failed-with-tar.html" rel="alternate" type="text/html"/>
-    <published>2026-12-01T09:36:00Z</published>
-    <updated>2026-12-01T09:36:00Z</updated>
-    <category term="Software"/>
-    <summary>使用 tar 解压 tar.zst 失败的几种典型原因</summary>
   </entry>
 </feed>
