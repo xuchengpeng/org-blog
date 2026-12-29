@@ -1,0 +1,20 @@
+org/posts/2026-12-29-emacs-reading-mode.org
+  s_f7899bef8ab5c8::t_1cafdbfffe5fae 1-190,196-208
+  s_f7899bef8ab5c8::t_d9e7d546f36393 191-195
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "11.20.1",
+  "base_commit_sha": "6012f58c0b24d6697adef8be651c42e5e5db3f5b",
+  "prompts": {},
+  "sessions": {
+    "s_f7899bef8ab5c8": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d5556ba6effea9XQu36Jkh7AOV",
+        "model": "DeepSeek-V4.1-Flash"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
