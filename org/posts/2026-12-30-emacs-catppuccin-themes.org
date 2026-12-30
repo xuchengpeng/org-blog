@@ -1,0 +1,125 @@
+#+TITLE: Emacs catppuccin-themes：Catppuccin 配色主题
+#+AUTHOR: Chuck
+#+DESCRIPTION: 介绍 Emacs 的 catppuccin-themes 主题包：包含 Catppuccin Latte、Frappé、Macchiato 和 Mocha 四个 flavor，基于 modus-themes 5.0 实现，支持 palette overrides、take-over mode 与便捷切换命令。
+#+FILETAGS: :Emacs:Themes:
+#+DATE: <2026-12-30 Wed 12:00>
+#+LANGUAGE: zh
+
+Catppuccin 是近两年很流行的配色方案：柔和的粉彩、丰富的 accent 颜色、整体偏现代和轻盈。它提供了四个 flavor，覆盖亮色和不同深浅的暗色风格。
+
+我把 Catppuccin 官方的调色板适配成了 Emacs 主题：[[https://github.com/xuchengpeng/catppuccin-themes][catppuccin-themes]]。
+
+* 包含的 Flavor
+
+主题包共包含四个主题：
+
+- ~catppuccin-latte~ ：亮色主题
+- ~catppuccin-frappe~ ：暗色主题
+- ~catppuccin-macchiato~ ：暗色主题
+- ~catppuccin-mocha~ ：暗色主题，也是最常用的默认选择
+
+每个 flavor 都使用 [[https://github.com/catppuccin/catppuccin][Catppuccin]] 官方调色板，包括：
+
+- 背景与表面色： ~base~ 、 ~mantle~ 、 ~crust~ 、 ~surface0/1/2~ 、 ~overlay0/1/2~
+- 文本色： ~text~ 、 ~subtext0/1~
+- 14 个 accent 色： ~rosewater~ 、 ~flamingo~ 、 ~pink~ 、 ~mauve~ 、 ~red~ 、 ~maroon~ 、 ~peach~ 、 ~yellow~ 、 ~green~ 、 ~teal~ 、 ~sky~ 、 ~sapphire~ 、 ~blue~ 、 ~lavender~
+
+以 Mocha 为例：
+
+- 背景： ~base #1e1e2e~ ， ~mantle #181825~ ， ~crust #11111b~
+- 文本： ~text #cdd6f4~
+- 主要 accent： ~mauve #cba6f7~ 、 ~green #a6e3a1~ 、 ~red #f38ba8~ 、 ~peach #fab387~ 、 ~yellow #f9e2af~ 、 ~blue #89b4fa~ 、 ~teal #94e2d5~ 、 ~sky #89dceb~
+
+* Modus 衍生实现
+
+~catppuccin-themes~ 基于 [[https://github.com/protesilaos/modus-themes][modus-themes]]（5.0 或更新版本）实现。每个主题文件定义对应 flavor 的完整基础色集合，然后由 =catppuccin-themes-generate-palette= 生成派生颜色，再通过 =catppuccin-themes-palette-common= 映射为 Modus 语义颜色。
+
+主要语义映射：
+
+- ~bg-main = base~ ， ~fg-main = text~
+- ~bg-dim = mantle~ ， ~bg-alt = crust~
+- ~fg-dim = overlay1~ ， ~fg-alt = subtext1~
+- ~bg-active = surface1~ ， ~bg-inactive = surface0~
+- ~border = overlay0~
+- ~cursor = rosewater~
+- ~bg-completion = surface0~ ， ~bg-popup = mantle~
+- ~bg-hover = surface0~ ， ~bg-hover-secondary = surface1~
+- ~bg-paren-match = surface1~ ， ~bg-paren-expression = surface0~
+- ~bg-hl-line~ ： ~text~ 10% 混合到 ~base~
+- ~bg-region~ ： ~overlay2~ 25% 混合到 ~base~
+- ~bg-err~ / ~bg-warning~ / ~bg-info~ ：分别用 ~red~ / ~yellow~ / ~teal~ 20% 混合到 ~base~
+- ~magenta = mauve~ ， ~cyan = teal~
+- ~bg-tab-bar = bg-alt~ ， ~bg-tab-current = bg-main~ ， ~bg-tab-other = bg-inactive~
+- ~bg-mode-line-active = bg-alt~ ， ~bg-mode-line-inactive = bg-dim~
+- ~fg-line-number-active = lavender~
+- ~fringe~ 为 ~unspecified~ ，避免补全弹窗出现多余的 fringe 竖条
+
+语法高亮和 UI 元素使用 Catppuccin 的 accent 色，例如 Mauve、Green、Red、Peach、Yellow、Blue、Teal、Sky、Lavender 等，颜色层次比传统低饱和主题更丰富。
+
+* 安装与启用
+
+使用 ~use-package~ 和 ~:vc~ ：
+
+#+begin_src emacs-lisp
+(use-package catppuccin-themes
+  :vc (:url "https://github.com/xuchengpeng/catppuccin-themes")
+  :config
+  (setq modus-themes-to-toggle '(catppuccin-latte catppuccin-mocha))
+  (catppuccin-themes-take-over-modus-themes-mode 1)
+  (modus-themes-load-theme 'catppuccin-latte)
+  (keymap-global-set "<f5>" #'modus-themes-toggle))
+#+end_src
+
+启用 ~catppuccin-themes-take-over-modus-themes-mode~ 后，Modus 的相关命令只会考虑 Catppuccin 主题。
+
+主题包也提供了便捷切换命令：
+
+- ~catppuccin-themes-toggle~
+- ~catppuccin-themes-select~
+- ~catppuccin-themes-rotate~
+- ~catppuccin-themes-load-random~
+- 以及对应的 light/dark 变体命令
+
+* 自定义
+
+通过 palette overrides 可以直接修改颜色映射：
+
+#+begin_src emacs-lisp
+(setq catppuccin-mocha-palette-overrides '((cursor mauve)))
+#+end_src
+
+更多可覆盖的映射和语义参考 ~modus-themes-common-palette-overrides~ 。
+
+如果需要给其他包或自己的 face 配色，可以使用 ~modus-themes-with-colors~ ：
+
+#+begin_src emacs-lisp
+(defun +themes-custom-faces (&rest _)
+  (modus-themes-with-colors
+    (custom-set-faces
+     `(echo-bar-red-face ((t :foreground ,red)))
+     `(echo-bar-green-face ((t :foreground ,green)))
+     `(echo-bar-yellow-face ((t :foreground ,yellow)))
+     `(echo-bar-blue-face ((t :foreground ,blue)))
+     `(echo-bar-magenta-face ((t :foreground ,mauve)))
+     `(echo-bar-cyan-face ((t :foreground ,sky)))
+     `(echo-bar-gray-face ((t :foreground ,subtext0))))))
+
+(add-hook 'modus-themes-after-load-theme-hook #'+themes-custom-faces)
+#+end_src
+
+* 其他 Modus 衍生主题
+
+除了 ~catppuccin-themes~ ，我还按同样的思路适配了另外几个主题包：
+
+- [[https://github.com/xuchengpeng/tokyonight-themes][tokyonight-themes]]
+  - TokyoNight 的 day、moon、night、storm 四种风格
+  - 支持 palette overrides、take-over mode 和便捷切换命令
+- [[https://github.com/xuchengpeng/gruvbox-themes][gruvbox-themes]]
+  - 同时包含 Gruvbox 和 Gruvbox Material
+  - 覆盖 dark/light 与 hard/medium/soft 对比度，共 12 个主题
+  - 支持 palette overrides、take-over mode 和便捷切换命令
+- [[https://github.com/xuchengpeng/nord-theme][nord-theme]]
+  - 使用 Nord 官方 Polar Night、Snow Storm、Frost、Aurora 调色板
+  - 同样基于 Modus 语义体系，支持 palette overrides
+
+这些主题都基于 modus-themes（5.0+），安装方式、自定义方式和语义颜色体系都比较统一，可以根据喜好切换使用。

@@ -1,0 +1,137 @@
+#+TITLE: Emacs gruvbox-themes：Gruvbox 与 Gruvbox Material 主题
+#+AUTHOR: Chuck
+#+DESCRIPTION: 介绍 Emacs 的 gruvbox-themes 主题包：包含 Gruvbox 与 Gruvbox Material 的明暗和对比度变体，基于 modus-themes 5.0 实现，支持 palette overrides、take-over mode 与便捷切换命令。
+#+FILETAGS: :Emacs:Themes:
+#+DATE: <2026-12-30 Wed 10:00>
+#+LANGUAGE: zh
+
+Gruvbox 是我很喜欢的配色之一：暖色、低饱和、复古，长期使用比较舒服。后来发现了 [[https://github.com/sainnhe/gruvbox-material][Gruvbox Material]]，它在保留 Gruvbox 气质的同时，提供了更细致的表面层次和更柔和的配色。
+
+于是把两者整理成了一个 Emacs 主题包：[[https://github.com/xuchengpeng/gruvbox-themes][gruvbox-themes]]。
+
+* 包含的主题
+
+主题包基于 [[https://github.com/protesilaos/modus-themes][modus-themes]]（5.0 或更新版本）实现，共包含 12 个主题：
+
+- 原版 Gruvbox：
+  - ~gruvbox-dark-hard~ 、 ~gruvbox-dark-medium~ 、 ~gruvbox-dark-soft~
+  - ~gruvbox-light-hard~ 、 ~gruvbox-light-medium~ 、 ~gruvbox-light-soft~
+- Gruvbox Material：
+  - ~gruvbox-material-dark-hard~ 、 ~gruvbox-material-dark-medium~ 、 ~gruvbox-material-dark-soft~
+  - ~gruvbox-material-light-hard~ 、 ~gruvbox-material-light-medium~ 、 ~gruvbox-material-light-soft~
+
+其中：
+
+- ~hard~ / ~medium~ / ~soft~ 对应三种背景对比度， ~medium~ 是官方默认推荐值；
+- 原版 Gruvbox 使用 Gruvbox Material 中的 ~original~ 前景/强调色集合；
+- Gruvbox Material 变体使用 ~material~ 前景/强调色集合；
+- dark/light 分别对应暗色和亮色主题。
+
+日常使用比较推荐 ~gruvbox-material-dark-medium~ 和 ~gruvbox-material-light-medium~ 。
+
+* 调色板设计
+
+每个主题文件都完整定义了 Gruvbox Material 风格的调色板基础色，包括：
+
+- 背景色： ~bg_dim~ 、 ~bg0~ 到 ~bg5~
+- 状态栏背景： ~bg_statusline1~ 、 ~bg_statusline2~ 、 ~bg_statusline3~
+- 诊断/视觉区域背景： ~bg_visual_red~ 、 ~bg_visual_yellow~ 、 ~bg_visual_green~ 、 ~bg_visual_blue~ 、 ~bg_visual_purple~
+- diff 背景： ~bg_diff_red~ 、 ~bg_diff_green~ 、 ~bg_diff_blue~
+- 当前词背景： ~bg_current_word~
+- 前景与强调色： ~fg0~ 、 ~fg1~ 、 ~red~ 、 ~orange~ 、 ~yellow~ 、 ~green~ 、 ~aqua~ 、 ~blue~ 、 ~purple~ 、 ~bg_red~ 、 ~bg_green~ 、 ~bg_yellow~
+- 灰色： ~grey0~ 、 ~grey1~ 、 ~grey2~
+
+在每个主题文件里，这些基础色会交给 =gruvbox-themes-generate-palette= 生成 Modus 需要的派生颜色，再通过 =gruvbox-themes-palette-common= 统一映射成语义颜色。
+
+几个比较关键的映射：
+
+- ~fg-main = fg0~ ， ~bg-main = bg0~
+- ~bg-active = bg1~ ， ~bg-hl-line = bg1~ ：对应 CursorLine/当前行
+- ~bg-region = bg3~ ：对应 Visual
+- ~bg-popup = bg3~ 、 ~bg-completion = bg5~ ：补全弹窗和选中行
+- ~bg-paren-match = bg4~ ：MatchParen
+- ~border = bg5~ 、 ~fg-space = border~
+- ~bg-hover = bg_current_word~
+- ~bg-mode-line-active = bg_statusline3~
+- ~bg-mode-line-inactive = bg_statusline2~
+- ~bg-tab-bar = bg-alt~ 、 ~bg-tab-current = bg-main~ 、 ~bg-tab-other = bg4~
+- 搜索： ~bg-search-current = bg_red~ 、 ~bg-search-lazy = bg_green~ 、 ~bg-search-static = bg_yellow~ ，前景统一为 ~bg0~
+- diff：主背景直接使用 ~bg_diff_green/blue/red~ ， ~faint/refine~ 使用 accent 混合生成
+- 诊断/错误强调背景： ~bg-err = bg_visual_red~ 、 ~bg-warning = bg_visual_yellow~ 、 ~bg-info = bg_visual_blue~
+- ~fringe~ 设为 ~unspecified~ ，避免 Corfu 弹窗左右出现过粗的 fringe 条
+
+同时，主题使用 =modus-themes-generate-color-blend= 生成 accent 的 intense/subtle/nuanced 背景，比例统一为 30%/20%/10%。
+
+* 安装与启用
+
+使用 ~use-package~ 和 Emacs 29+ 的 ~:vc~ ：
+
+#+begin_src emacs-lisp
+(use-package gruvbox-themes
+  :vc (:url "https://github.com/xuchengpeng/gruvbox-themes")
+  :config
+  (setq modus-themes-to-toggle
+        '(gruvbox-material-dark-medium gruvbox-material-light-medium))
+  (gruvbox-themes-take-over-modus-themes-mode 1)
+  (modus-themes-load-theme 'gruvbox-material-dark-medium)
+  (keymap-global-set "<f5>" #'modus-themes-toggle))
+#+end_src
+
+启用 ~gruvbox-themes-take-over-modus-themes-mode~ 后，Modus 的相关命令只会考虑 Gruvbox 主题。
+
+主题包还提供了一组便捷命令：
+
+- ~gruvbox-themes-toggle~
+- ~gruvbox-themes-select~
+- ~gruvbox-themes-select-light~
+- ~gruvbox-themes-select-dark~
+- ~gruvbox-themes-rotate~
+- ~gruvbox-themes-load-random~
+- ~gruvbox-themes-list-colors~
+- ~gruvbox-themes-list-colors-current~
+
+以及对应的 light/dark 版本。
+
+* 自定义
+
+由于是 Modus 的衍生主题，可以直接用 palette overrides 修改颜色：
+
+#+begin_src emacs-lisp
+(setq gruvbox-material-dark-medium-palette-overrides
+      '((cursor orange)))
+#+end_src
+
+更多可覆盖的映射和语义可以参考 =modus-themes-common-palette-overrides= 。
+
+如果需要为其他包或自己的 face 配颜色，可以使用 =modus-themes-with-colors= ：
+
+#+begin_src emacs-lisp
+(defun +gruvbox-custom-faces (&rest _)
+  (modus-themes-with-colors
+    (custom-set-faces
+     `(echo-bar-red-face ((t :foreground ,red)))
+     `(echo-bar-green-face ((t :foreground ,green)))
+     `(echo-bar-yellow-face ((t :foreground ,yellow)))
+     `(echo-bar-blue-face ((t :foreground ,blue)))
+     `(echo-bar-magenta-face ((t :foreground ,magenta)))
+     `(echo-bar-cyan-face ((t :foreground ,cyan)))
+     `(echo-bar-gray-face ((t :foreground ,fg-dim))))))
+
+(add-hook 'modus-themes-after-load-theme-hook #'+gruvbox-custom-faces)
+#+end_src
+
+* 其他 Modus 衍生主题
+
+除了 ~gruvbox-themes~ ，我还按相同思路适配了另外几个主题包：
+
+- [[https://github.com/xuchengpeng/catppuccin-themes][catppuccin-themes]]
+  - Catppuccin 的 Latte、Frappé、Macchiato、Mocha 四个 flavor
+  - 支持 palette overrides、take-over mode 和便捷切换命令
+- [[https://github.com/xuchengpeng/tokyonight-themes][tokyonight-themes]]
+  - TokyoNight 的 day、moon、night、storm 四种风格
+  - 同样基于 modus-themes，支持 overrides 和 take-over mode
+- [[https://github.com/xuchengpeng/nord-theme][nord-theme]]
+  - 使用 Nord 官方 Polar Night、Snow Storm、Frost、Aurora 调色板
+  - 同样遵循 Modus 的语义角色，支持 palette overrides
+
+它们和 ~gruvbox-themes~ 一样都基于 modus-themes（5.0+），因此安装方式、自定义方式和语义颜色体系都比较统一；如果喜欢不同风格，可以在几个主题包之间切换使用。

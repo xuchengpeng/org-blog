@@ -1,0 +1,133 @@
+#+TITLE: Emacs nord-theme：Nord 配色主题
+#+AUTHOR: Chuck
+#+DESCRIPTION: 介绍 Emacs 的 nord-theme 主题：使用 Nord 官方 Polar Night、Snow Storm、Frost 和 Aurora 调色板，基于 modus-themes 5.0 实现，支持 palette overrides 与自定义 face。
+#+FILETAGS: :Emacs:Themes:
+#+DATE: <2026-12-30 Wed 11:00>
+#+LANGUAGE: zh
+
+Nord 是一套很经典的冷暖平衡配色：低饱和的蓝灰色背景，搭配来自极光的红、橙、黄、绿、紫强调色。它没有 Gruvbox 那么复古，也不像 Catppuccin 那么粉彩，整体偏冷静、克制，适合长时间写代码。
+
+我把 Nord 官方颜色整理成了一个 Emacs 主题：[[https://github.com/xuchengpeng/nord-theme][nord-theme]]。
+
+* 配色来源
+
+主题使用 [[https://www.nordtheme.com/docs/colors-and-palettes][Nord 官方调色板]] 的四组颜色：
+
+- Polar Night：
+  - ~nord0 #2e3440~
+  - ~nord1 #3b4252~
+  - ~nord2 #434c5e~
+  - ~nord3 #4c566a~
+- Snow Storm：
+  - ~nord4 #d8dee9~
+  - ~nord5 #e5e9f0~
+  - ~nord6 #eceff4~
+- Frost：
+  - ~nord7 #8fbcbb~
+  - ~nord8 #88c0d0~
+  - ~nord9 #81a1c1~
+  - ~nord10 #5e81ac~
+- Aurora：
+  - ~nord11 #bf616a~ （红）
+  - ~nord12 #d08770~ （橙）
+  - ~nord13 #ebcb8b~ （黄）
+  - ~nord14 #a3be8c~ （绿）
+  - ~nord15 #b48ead~ （紫）
+
+* Modus 衍生实现
+
+~nord-theme~ 是 [[https://github.com/protesilaos/modus-themes][modus-themes]]（5.0 或更新版本）的衍生主题，因此可以直接复用 Modus 的大量 face 和语义映射。
+
+实现上主要分为三部分：
+
+- ~nord-base-colors~ ：定义 Nord 官方基础色
+- ~nord-color-mappings~ ：把 Modus 的语义颜色映射到 Nord 基础色
+- ~nord-palette-mappings~ ：把界面、补全、搜索、diff、Org、mail 等语义映射到 Nord 颜色
+
+主要映射关系：
+
+- ~bg-main = nord0~ ：主背景
+- ~fg-main = nord6~ ：主前景
+- ~bg-dim = nord1~ ， ~bg-alt = nord2~ ：次要背景与状态栏/标签栏背景
+- ~fg-dim = nord5~ ， ~fg-alt = nord4~
+- ~bg-active = nord2~ ， ~bg-hl-line = nord2~ ， ~bg-region = nord2~
+- ~border = nord1~
+- ~bg-completion = nord2~ ， ~bg-popup = nord1~
+- ~bg-tab-bar = bg-alt~ ， ~bg-tab-current = bg-main~ ， ~bg-tab-other = bg-inactive~
+- ~bg-mode-line-active = bg-alt~ ， ~bg-mode-line-inactive = bg-main~
+- 语法高亮：
+  - 注释/文档字符串： ~nord3~
+  - 字符串： ~nord14~ （Aurora 绿）
+  - 函数名： ~nord8~ （Frost 青）
+  - 关键字/操作符： ~nord9~ （Frost 蓝）
+  - 预处理： ~nord10~
+  - 类型： ~nord7~
+  - 常量/变量： ~nord4~
+- 诊断和 diff 背景通过把 Aurora/Frost 颜色按比例混合到 ~nord0~ 背景生成，例如：
+  - ~bg-err~ ：红色 20% 混合
+  - ~bg-added~ ：绿色 20% 混合
+  - ~bg-changed~ ：黄色 20% 混合
+  - ~bg-removed~ ：红色 20% 混合
+
+~fringe~ 同样设为 ~unspecified~ ，避免 Corfu 等补全弹窗出现多余的 fringe 竖条。
+
+* 安装
+
+使用 ~use-package~ 和 ~:vc~ ：
+
+#+begin_src emacs-lisp
+(use-package nord-theme
+  :vc (:url "https://github.com/xuchengpeng/nord-theme")
+  :config
+  (modus-themes-load-theme 'nord))
+#+end_src
+
+也可以把主题目录加入 ~custom-theme-load-path~ 后直接加载：
+
+#+begin_src emacs-lisp
+(add-to-list 'custom-theme-load-path "~/.emacs.d/nord-theme")
+(load-theme 'nord t)
+#+end_src
+
+* 自定义
+
+因为基于 Modus，可以使用 ~nord-palette-overrides~ 覆盖颜色映射：
+
+#+begin_src emacs-lisp
+(setq nord-palette-overrides '((bg-region nord3)))
+#+end_src
+
+更多可覆盖的映射和语义参考 ~modus-themes-common-palette-overrides~ 。
+
+如果需要给其他包或自己的 face 配色，可以使用 ~modus-themes-with-colors~ ：
+
+#+begin_src emacs-lisp
+(defun +nord-custom-faces (&rest _)
+  (modus-themes-with-colors
+    (custom-set-faces
+     `(echo-bar-red-face ((t :foreground ,nord11)))
+     `(echo-bar-green-face ((t :foreground ,nord14)))
+     `(echo-bar-yellow-face ((t :foreground ,nord13)))
+     `(echo-bar-blue-face ((t :foreground ,nord9)))
+     `(echo-bar-cyan-face ((t :foreground ,nord8)))
+     `(echo-bar-gray-face ((t :foreground ,nord3))))))
+
+(add-hook 'modus-themes-after-load-theme-hook #'+nord-custom-faces)
+#+end_src
+
+* 其他 Modus 衍生主题
+
+除了 ~nord-theme~ ，我还按同样的方式适配了另外几个主题包：
+
+- [[https://github.com/xuchengpeng/catppuccin-themes][catppuccin-themes]]
+  - Catppuccin 的 Latte、Frappé、Macchiato、Mocha 四个 flavor
+  - 支持 palette overrides、take-over mode 和便捷切换命令
+- [[https://github.com/xuchengpeng/gruvbox-themes][gruvbox-themes]]
+  - 同时包含 Gruvbox 和 Gruvbox Material
+  - 覆盖 dark/light 与 hard/medium/soft 对比度，共 12 个主题
+  - 支持 palette overrides、take-over mode 和便捷切换命令
+- [[https://github.com/xuchengpeng/tokyonight-themes][tokyonight-themes]]
+  - TokyoNight 的 day、moon、night、storm 四种风格
+  - 支持 palette overrides 和 take-over mode
+
+这些主题都基于 modus-themes（5.0+），语义颜色体系、overrides 用法和自定义 face 的方式比较统一，可以根据自己的喜好搭配使用。
