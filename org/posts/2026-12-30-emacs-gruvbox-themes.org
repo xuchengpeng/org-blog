@@ -55,7 +55,7 @@ Gruvbox 是我很喜欢的配色之一：暖色、低饱和、复古，长期使
 - ~bg-mode-line-active = bg_statusline3~
 - ~bg-mode-line-inactive = bg_statusline2~
 - ~bg-tab-bar = bg-alt~ 、 ~bg-tab-current = bg-main~ 、 ~bg-tab-other = bg4~
-- 搜索： ~bg-search-current = bg_red~ 、 ~bg-search-lazy = bg_green~ 、 ~bg-search-static = bg_yellow~ ，前景统一为 ~bg0~
+- 搜索：current/lazy/static/replace 分别使用 ~bg-red-intense~ / ~bg-green-intense~ / ~bg-yellow-nuanced~ / ~bg-yellow-subtle~ ，正则分组使用 ~bg-*-subtle~ ，前景统一为 ~fg-main~
 - diff：主背景直接使用 ~bg_diff_green/blue/red~ ， ~faint/refine~ 使用 accent 混合生成
 - 诊断/错误强调背景： ~bg-err = bg_visual_red~ 、 ~bg-warning = bg_visual_yellow~ 、 ~bg-info = bg_visual_blue~
 - ~fringe~ 设为 ~unspecified~ ，避免 Corfu 弹窗左右出现过粗的 fringe 条
