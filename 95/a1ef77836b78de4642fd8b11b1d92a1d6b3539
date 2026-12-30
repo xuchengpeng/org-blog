@@ -1,0 +1,19 @@
+org/posts/2026-12-30-micro-editor-gruvbox-material-dark-medium.org
+  s_f7899bef8ab5c8::t_6ccfef67abafcb 1-124
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "11.20.1",
+  "base_commit_sha": "95a1ef77836b78de4642fd8b11b1d92a1d6b3539",
+  "prompts": {},
+  "sessions": {
+    "s_f7899bef8ab5c8": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d5556ba6effea9XQu36Jkh7AOV",
+        "model": "DeepSeek-V4.1-Flash"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
