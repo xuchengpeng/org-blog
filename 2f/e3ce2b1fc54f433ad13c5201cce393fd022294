@@ -1,0 +1,19 @@
+org/posts/2024-02-01-emacs-tokyonight-themes.org
+  s_f7899bef8ab5c8::t_4c7bb5448ea7db 11,15,17,19-33,42,45,47,50-57,60,62,64-68,72-73,76-84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "11.20.1",
+  "base_commit_sha": "2fe3ce2b1fc54f433ad13c5201cce393fd022294",
+  "prompts": {},
+  "sessions": {
+    "s_f7899bef8ab5c8": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d5556ba6effea9XQu36Jkh7AOV",
+        "model": "DeepSeek-V4.1-Flash"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
