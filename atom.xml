@@ -3,10 +3,20 @@
   <title>Chuck</title>
   <subtitle>Personal website, powered by Emacs &amp; Org mode.</subtitle>
   <id>https://xuchengpeng.cn/</id>
-  <updated>2026-12-29T11:00:00Z</updated>
+  <updated>2026-12-30T08:00:00Z</updated>
   <link href="https://xuchengpeng.cn/" rel="alternate" type="text/html"/>
   <link href="https://xuchengpeng.cn/atom.xml" rel="self" type="application/atom+xml"/>
   <author><name>Chuck</name></author>
+  <entry>
+    <title>Micro 配置 Gruvbox Material Dark Medium 主题</title>
+    <id>https://xuchengpeng.cn/posts/2026-12-30-micro-editor-gruvbox-material-dark-medium.html</id>
+    <link href="https://xuchengpeng.cn/posts/2026-12-30-micro-editor-gruvbox-material-dark-medium.html" rel="alternate" type="text/html"/>
+    <published>2026-12-30T08:00:00Z</published>
+    <updated>2026-12-30T08:00:00Z</updated>
+    <category term="Software"/>
+    <category term="Themes"/>
+    <summary>在 Micro 编辑器中通过自定义 colorscheme 配置 Gruvbox Material Dark Medium 配色。</summary>
+  </entry>
   <entry>
     <title>Emacs 阅读模式：+reading-mode</title>
     <id>https://xuchengpeng.cn/posts/2026-12-29-emacs-reading-mode.html</id>
@@ -186,15 +196,5 @@
     <category term="Emacs"/>
     <category term="LLM"/>
     <summary>使用 llama.cpp 本地部署 Qwen3-8B 模型，在 Emacs 中使用 gptel 对接</summary>
-  </entry>
-  <entry>
-    <title>Org 导出代码块</title>
-    <id>https://xuchengpeng.cn/posts/2026-12-01-org-export-code-blocks.html</id>
-    <link href="https://xuchengpeng.cn/posts/2026-12-01-org-export-code-blocks.html" rel="alternate" type="text/html"/>
-    <published>2026-12-01T14:21:00Z</published>
-    <updated>2026-12-01T14:21:00Z</updated>
-    <category term="Emacs"/>
-    <category term="Org"/>
-    <summary>Org 在导出代码块时可以通过参数控制导出的内容</summary>
   </entry>
 </feed>
