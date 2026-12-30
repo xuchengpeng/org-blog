@@ -1,0 +1,19 @@
+org/posts/2026-12-30-emacs-gruvbox-themes.org
+  s_f7899bef8ab5c8::t_c8307c9c18405f 58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "11.20.1",
+  "base_commit_sha": "6662a0c3669fd325876232cee8aed2a4977df4f7",
+  "prompts": {},
+  "sessions": {
+    "s_f7899bef8ab5c8": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d5556ba6effea9XQu36Jkh7AOV",
+        "model": "DeepSeek-V4.1-Flash"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
