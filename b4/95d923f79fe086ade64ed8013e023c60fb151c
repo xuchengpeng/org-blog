@@ -1,0 +1,25 @@
+org/posts/2026-12-30-emacs-nord-theme.org
+  s_f7899bef8ab5c8::t_819b5681298ab5 100
+  s_f7899bef8ab5c8::t_08a15f4220d17b 1-65,67-99,101-133
+  s_f7899bef8ab5c8::t_a0f93b2e8c8a5d 66
+org/posts/2026-12-30-emacs-catppuccin-themes.org
+  s_f7899bef8ab5c8::t_2d7924e19d5e6f 1-125
+org/posts/2026-12-30-emacs-gruvbox-themes.org
+  s_f7899bef8ab5c8::t_73f52336cdf893 1-137
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "11.20.1",
+  "base_commit_sha": "b495d923f79fe086ade64ed8013e023c60fb151c",
+  "prompts": {},
+  "sessions": {
+    "s_f7899bef8ab5c8": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d5556ba6effea9XQu36Jkh7AOV",
+        "model": "DeepSeek-V4.1-Flash"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
