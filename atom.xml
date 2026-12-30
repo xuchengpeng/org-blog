@@ -3,10 +3,40 @@
   <title>Chuck</title>
   <subtitle>Personal website, powered by Emacs &amp; Org mode.</subtitle>
   <id>https://xuchengpeng.cn/</id>
-  <updated>2026-12-30T08:00:00Z</updated>
+  <updated>2026-12-30T12:00:00Z</updated>
   <link href="https://xuchengpeng.cn/" rel="alternate" type="text/html"/>
   <link href="https://xuchengpeng.cn/atom.xml" rel="self" type="application/atom+xml"/>
   <author><name>Chuck</name></author>
+  <entry>
+    <title>Emacs catppuccin-themes：Catppuccin 配色主题</title>
+    <id>https://xuchengpeng.cn/posts/2026-12-30-emacs-catppuccin-themes.html</id>
+    <link href="https://xuchengpeng.cn/posts/2026-12-30-emacs-catppuccin-themes.html" rel="alternate" type="text/html"/>
+    <published>2026-12-30T12:00:00Z</published>
+    <updated>2026-12-30T12:00:00Z</updated>
+    <category term="Emacs"/>
+    <category term="Themes"/>
+    <summary>介绍 Emacs 的 catppuccin-themes 主题包：包含 Catppuccin Latte、Frappé、Macchiato 和 Mocha 四个 flavor，基于 modus-themes 5.0 实现，支持 palette overrides、take-over mode 与便捷切换命令。</summary>
+  </entry>
+  <entry>
+    <title>Emacs nord-theme：Nord 配色主题</title>
+    <id>https://xuchengpeng.cn/posts/2026-12-30-emacs-nord-theme.html</id>
+    <link href="https://xuchengpeng.cn/posts/2026-12-30-emacs-nord-theme.html" rel="alternate" type="text/html"/>
+    <published>2026-12-30T11:00:00Z</published>
+    <updated>2026-12-30T11:00:00Z</updated>
+    <category term="Emacs"/>
+    <category term="Themes"/>
+    <summary>介绍 Emacs 的 nord-theme 主题：使用 Nord 官方 Polar Night、Snow Storm、Frost 和 Aurora 调色板，基于 modus-themes 5.0 实现，支持 palette overrides 与自定义 face。</summary>
+  </entry>
+  <entry>
+    <title>Emacs gruvbox-themes：Gruvbox 与 Gruvbox Material 主题</title>
+    <id>https://xuchengpeng.cn/posts/2026-12-30-emacs-gruvbox-themes.html</id>
+    <link href="https://xuchengpeng.cn/posts/2026-12-30-emacs-gruvbox-themes.html" rel="alternate" type="text/html"/>
+    <published>2026-12-30T10:00:00Z</published>
+    <updated>2026-12-30T10:00:00Z</updated>
+    <category term="Emacs"/>
+    <category term="Themes"/>
+    <summary>介绍 Emacs 的 gruvbox-themes 主题包：包含 Gruvbox 与 Gruvbox Material 的明暗和对比度变体，基于 modus-themes 5.0 实现，支持 palette overrides、take-over mode 与便捷切换命令。</summary>
+  </entry>
   <entry>
     <title>Micro 配置 Gruvbox Material Dark Medium 主题</title>
     <id>https://xuchengpeng.cn/posts/2026-12-30-micro-editor-gruvbox-material-dark-medium.html</id>
@@ -168,33 +198,5 @@
     <updated>2026-12-07T08:34:00Z</updated>
     <category term="Life"/>
     <summary>双洞单洞隧道逃生</summary>
-  </entry>
-  <entry>
-    <title>王小波《绿毛水怪》</title>
-    <id>https://xuchengpeng.cn/posts/2026-12-07-wangxiaobo-lvmaoshuiguai.html</id>
-    <link href="https://xuchengpeng.cn/posts/2026-12-07-wangxiaobo-lvmaoshuiguai.html" rel="alternate" type="text/html"/>
-    <published>2026-12-07T08:00:00Z</published>
-    <updated>2026-12-07T08:00:00Z</updated>
-    <category term="Reading"/>
-    <summary>王小波《绿毛水怪》读书笔记：收录《绿毛水怪》《战福》《歌仙》《地久天长》等篇目的摘录与解读。</summary>
-  </entry>
-  <entry>
-    <title>llama.cpp 绑定 CPU 核</title>
-    <id>https://xuchengpeng.cn/posts/2026-12-03-bind-llama-cpp-to-cpu-cores.html</id>
-    <link href="https://xuchengpeng.cn/posts/2026-12-03-bind-llama-cpp-to-cpu-cores.html" rel="alternate" type="text/html"/>
-    <published>2026-12-03T15:47:00Z</published>
-    <updated>2026-12-03T15:47:00Z</updated>
-    <category term="LLM"/>
-    <summary>混合架构 CPU 下 llama.cpp 绑定到 P 核获取最佳的性能</summary>
-  </entry>
-  <entry>
-    <title>本地部署 Qwen3-8B 模型</title>
-    <id>https://xuchengpeng.cn/posts/2026-12-02-local-deploy-qwen3-8b-model.html</id>
-    <link href="https://xuchengpeng.cn/posts/2026-12-02-local-deploy-qwen3-8b-model.html" rel="alternate" type="text/html"/>
-    <published>2026-12-02T15:00:00Z</published>
-    <updated>2026-12-02T15:00:00Z</updated>
-    <category term="Emacs"/>
-    <category term="LLM"/>
-    <summary>使用 llama.cpp 本地部署 Qwen3-8B 模型，在 Emacs 中使用 gptel 对接</summary>
   </entry>
 </feed>
