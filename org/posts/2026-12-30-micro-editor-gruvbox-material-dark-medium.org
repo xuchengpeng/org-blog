@@ -1,0 +1,124 @@
+#+TITLE: Micro 配置 Gruvbox Material Dark Medium 主题
+#+AUTHOR: Chuck
+#+DESCRIPTION: 在 Micro 编辑器中通过自定义 colorscheme 配置 Gruvbox Material Dark Medium 配色。
+#+FILETAGS: :Software:Themes:
+#+DATE: <2026-12-30 Wed 08:00>
+#+LANGUAGE: zh
+
+Micro 自带 =gruvbox= 和 =gruvbox-tc= 主题，但没有 Gruvbox Material Dark Medium 配色。好在 Micro 的 colorscheme 文件格式非常简单，直接写一个自定义主题即可。
+
+这篇文章记录配置步骤和完整的 colorscheme 内容；另外，Micro 2 默认会根据终端能力自动启用 truecolor，不需要在设置里额外配置 =truecolor= 。
+
+* 配置文件位置
+
+Micro 的自定义配色文件放在配置目录下的 =colorschemes/= 中：
+
+- Linux/macOS： =~/.config/micro/colorschemes/=
+- Windows： =%USERPROFILE%\\.config\\micro\\colorschemes\\=
+
+这里使用的文件名是：
+
+#+begin_src text
+gruvbox-material-dark-medium.micro
+#+end_src
+
+* 编写 colorscheme
+
+Micro 的 colorscheme 由若干条 =color-link= 组成，语法格式是：
+
+#+begin_src text
+color-link <group> "<foreground>,<background>"
+#+end_src
+
+还可以在颜色前加上 =bold= 、 =underline= 等属性，例如：
+
+#+begin_src text
+color-link error "bold #ea6962,#282828"
+#+end_src
+
+完整的 =gruvbox-material-dark-medium.micro= 内容如下：
+
+#+begin_src text
+color-link default "#d4be98,#282828"
+color-link comment "#928374,#282828"
+color-link comment.bright "#a89984,#282828"
+color-link identifier "#7daea3,#282828"
+color-link identifier.class "#d8a657,#282828"
+color-link identifier.macro "#e78a4e,#282828"
+color-link identifier.var "#7daea3,#282828"
+color-link constant "#d3869b,#282828"
+color-link constant.number "#d3869b,#282828"
+color-link constant.bool "#d8a657,#282828"
+color-link constant.specialChar "#e78a4e,#282828"
+color-link constant.string "#a9b665,#282828"
+color-link constant.string.char "#a9b665,#282828"
+color-link constant.string.url "underline #7daea3,#282828"
+color-link statement "#ea6962,#282828"
+color-link symbol "#d4be98,#282828"
+color-link symbol.brackets "#d4be98,#282828"
+color-link symbol.operator "#d4be98,#282828"
+color-link symbol.tag "#89b482,#282828"
+color-link preproc "#89b482,#282828"
+color-link preproc.shebang "#89b482,#282828"
+color-link type "#d8a657,#282828"
+color-link type.keyword "#d8a657,#282828"
+color-link special "#e78a4e,#282828"
+color-link underlined "underline #7daea3,#282828"
+color-link error "bold #ea6962,#282828"
+color-link todo "bold #e78a4e,#282828"
+color-link hlsearch "#282828,#d8a657"
+color-link match-brace "#282828,#a9b665"
+color-link selection "#d4be98,#45403d"
+color-link statusline "#ddc7a1,#504945"
+color-link tabbar "#ddc7a1,#32302f"
+color-link tabbar.active "#282828,#a9b665"
+color-link line-number "#7c6f64,#282828"
+color-link current-line-number "#d8a657,#282828"
+color-link cursor-line "#32302f"
+color-link color-column "#45403d"
+color-link indent-char "#5a524c,#282828"
+color-link divider "#5a524c"
+color-link gutter-error "#ea6962,#282828"
+color-link gutter-warning "#d8a657,#282828"
+color-link gutter-info "#7daea3,#282828"
+color-link diff-added "#a9b665,#34381b"
+color-link diff-modified "#7daea3,#0e363e"
+color-link diff-deleted "#ea6962,#402120"
+color-link tab-error "#ea6962"
+color-link trailingws "#ea6962"
+#+end_src
+
+这些颜色取自 Gruvbox Material Dark Medium 调色板：
+
+- 主背景： =bg0 #282828=
+- 主前景： =fg0 #d4be98=
+- 注释： =grey1 #928374=
+- 红色： =#ea6962=
+- 橙色： =#e78a4e=
+- 黄色： =#d8a657=
+- 绿色： =#a9b665=
+- 水蓝色： =#89b482=
+- 蓝色： =#7daea3=
+- 紫色： =#d3869b=
+
+其中 cursor line 使用 =bg1 #32302f= ，color column 使用 =bg3 #45403d= ，indent char 使用 =bg5 #5a524c= ，diff 背景分别使用 =bg_diff_green/blue/red= 。
+
+* 启用主题
+
+修改 Micro 的 =settings.json= ：
+
+#+begin_src json
+{
+    "colorscheme": "gruvbox-material-dark-medium"
+}
+#+end_src
+
+只需要指定 =colorscheme= ，不需要添加 =truecolor= 配置。Micro 2 会自动检测终端是否支持 truecolor；如果终端支持，就会直接使用 24 位色，否则会尽量近似到 256 色。
+
+也可以在 Micro 里按 =Ctrl-e= 打开命令模式，执行：
+
+#+begin_src text
+set colorscheme gruvbox-material-dark-medium
+#+end_src
+
+配置完成后重新打开 Micro 或切换一次 colorscheme 即可生效。
