@@ -7,7 +7,7 @@
 
 Catppuccin 是近两年很流行的配色方案：柔和的粉彩、丰富的 accent 颜色、整体偏现代和轻盈。它提供了四个 flavor，覆盖亮色和不同深浅的暗色风格。
 
-我把 Catppuccin 官方的调色板适配成了 Emacs 主题：[[https://github.com/xuchengpeng/catppuccin-themes][catppuccin-themes]]。
+我把 Catppuccin 官方的调色板适配成了 Emacs 主题：[[https://github.com/xucp/catppuccin-themes][catppuccin-themes]]。
 
 * 包含的 Flavor
 
@@ -62,7 +62,7 @@ Catppuccin 是近两年很流行的配色方案：柔和的粉彩、丰富的 ac
 
 #+begin_src emacs-lisp
 (use-package catppuccin-themes
-  :vc (:url "https://github.com/xuchengpeng/catppuccin-themes")
+  :vc (:url "https://github.com/xucp/catppuccin-themes")
   :config
   (setq modus-themes-to-toggle '(catppuccin-latte catppuccin-mocha))
   (catppuccin-themes-take-over-modus-themes-mode 1)
@@ -111,14 +111,14 @@ Catppuccin 是近两年很流行的配色方案：柔和的粉彩、丰富的 ac
 
 除了 ~catppuccin-themes~ ，我还按同样的思路适配了另外几个主题包：
 
-- [[https://github.com/xuchengpeng/tokyonight-themes][tokyonight-themes]]
+- [[https://github.com/xucp/tokyonight-themes][tokyonight-themes]]
   - TokyoNight 的 day、moon、night、storm 四种风格
   - 支持 palette overrides、take-over mode 和便捷切换命令
-- [[https://github.com/xuchengpeng/gruvbox-themes][gruvbox-themes]]
+- [[https://github.com/xucp/gruvbox-themes][gruvbox-themes]]
   - 同时包含 Gruvbox 和 Gruvbox Material
   - 覆盖 dark/light 与 hard/medium/soft 对比度，共 12 个主题
   - 支持 palette overrides、take-over mode 和便捷切换命令
-- [[https://github.com/xuchengpeng/nord-theme][nord-theme]]
+- [[https://github.com/xucp/nord-theme][nord-theme]]
   - 使用 Nord 官方 Polar Night、Snow Storm、Frost、Aurora 调色板
   - 同样基于 Modus 语义体系，支持 palette overrides
 

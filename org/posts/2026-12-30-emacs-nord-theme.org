@@ -7,7 +7,7 @@
 
 Nord 是一套很经典的冷暖平衡配色：低饱和的蓝灰色背景，搭配来自极光的红、橙、黄、绿、紫强调色。它没有 Gruvbox 那么复古，也不像 Catppuccin 那么粉彩，整体偏冷静、克制，适合长时间写代码。
 
-我把 Nord 官方颜色整理成了一个 Emacs 主题：[[https://github.com/xuchengpeng/nord-theme][nord-theme]]。
+我把 Nord 官方颜色整理成了一个 Emacs 主题：[[https://github.com/xucp/nord-theme][nord-theme]]。
 
 * 配色来源
 
@@ -77,7 +77,7 @@ Nord 是一套很经典的冷暖平衡配色：低饱和的蓝灰色背景，搭
 
 #+begin_src emacs-lisp
 (use-package nord-theme
-  :vc (:url "https://github.com/xuchengpeng/nord-theme")
+  :vc (:url "https://github.com/xucp/nord-theme")
   :config
   (modus-themes-load-theme 'nord))
 #+end_src
@@ -119,14 +119,14 @@ Nord 是一套很经典的冷暖平衡配色：低饱和的蓝灰色背景，搭
 
 除了 ~nord-theme~ ，我还按同样的方式适配了另外几个主题包：
 
-- [[https://github.com/xuchengpeng/catppuccin-themes][catppuccin-themes]]
+- [[https://github.com/xucp/catppuccin-themes][catppuccin-themes]]
   - Catppuccin 的 Latte、Frappé、Macchiato、Mocha 四个 flavor
   - 支持 palette overrides、take-over mode 和便捷切换命令
-- [[https://github.com/xuchengpeng/gruvbox-themes][gruvbox-themes]]
+- [[https://github.com/xucp/gruvbox-themes][gruvbox-themes]]
   - 同时包含 Gruvbox 和 Gruvbox Material
   - 覆盖 dark/light 与 hard/medium/soft 对比度，共 12 个主题
   - 支持 palette overrides、take-over mode 和便捷切换命令
-- [[https://github.com/xuchengpeng/tokyonight-themes][tokyonight-themes]]
+- [[https://github.com/xucp/tokyonight-themes][tokyonight-themes]]
   - TokyoNight 的 day、moon、night、storm 四种风格
   - 支持 palette overrides 和 take-over mode
 

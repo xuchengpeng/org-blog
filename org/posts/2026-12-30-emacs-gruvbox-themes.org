@@ -7,7 +7,7 @@
 
 Gruvbox 是我很喜欢的配色之一：暖色、低饱和、复古，长期使用比较舒服。后来发现了 [[https://github.com/sainnhe/gruvbox-material][Gruvbox Material]]，它在保留 Gruvbox 气质的同时，提供了更细致的表面层次和更柔和的配色。
 
-于是把两者整理成了一个 Emacs 主题包：[[https://github.com/xuchengpeng/gruvbox-themes][gruvbox-themes]]。
+于是把两者整理成了一个 Emacs 主题包：[[https://github.com/xucp/gruvbox-themes][gruvbox-themes]]。
 
 * 包含的主题
 
@@ -68,7 +68,7 @@ Gruvbox 是我很喜欢的配色之一：暖色、低饱和、复古，长期使
 
 #+begin_src emacs-lisp
 (use-package gruvbox-themes
-  :vc (:url "https://github.com/xuchengpeng/gruvbox-themes")
+  :vc (:url "https://github.com/xucp/gruvbox-themes")
   :config
   (setq modus-themes-to-toggle
         '(gruvbox-material-dark-medium gruvbox-material-light-medium))
@@ -124,13 +124,13 @@ Gruvbox 是我很喜欢的配色之一：暖色、低饱和、复古，长期使
 
 除了 ~gruvbox-themes~ ，我还按相同思路适配了另外几个主题包：
 
-- [[https://github.com/xuchengpeng/catppuccin-themes][catppuccin-themes]]
+- [[https://github.com/xucp/catppuccin-themes][catppuccin-themes]]
   - Catppuccin 的 Latte、Frappé、Macchiato、Mocha 四个 flavor
   - 支持 palette overrides、take-over mode 和便捷切换命令
-- [[https://github.com/xuchengpeng/tokyonight-themes][tokyonight-themes]]
+- [[https://github.com/xucp/tokyonight-themes][tokyonight-themes]]
   - TokyoNight 的 day、moon、night、storm 四种风格
   - 同样基于 modus-themes，支持 overrides 和 take-over mode
-- [[https://github.com/xuchengpeng/nord-theme][nord-theme]]
+- [[https://github.com/xucp/nord-theme][nord-theme]]
   - 使用 Nord 官方 Polar Night、Snow Storm、Frost、Aurora 调色板
   - 同样遵循 Modus 的语义角色，支持 palette overrides
 

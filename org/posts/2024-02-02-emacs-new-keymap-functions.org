@@ -22,7 +22,7 @@ New function =key-valid-p= predicate does a stricter check of the syntax. New fu
 
 New function =define-keymap= allows defining a number of keystrokes with one form. New macro =defvar-keymap= allows defining keymap variables more conveniently, can specify =repeat-mode= behavior for the keymap.
 
-I have already redefine [[https://github.com/xuchengpeng/.emacs.d/blob/91cdc6fcb3f7f0ff2a9a0204e752d59c438cf2d0/lisp/init-keybinds.el][my own keybinds]] with these new functions.
+I have already redefine [[https://github.com/xucp/.emacs.d/blob/91cdc6fcb3f7f0ff2a9a0204e752d59c438cf2d0/lisp/init-keybinds.el][my own keybinds]] with these new functions.
 
 Protesilaos Stavrou posted a video on [[https://www.youtube.com/watch?v=gojOZ3k1mmk][nested key maps]]. The video shows how to define a prefix key in Emacs 29 using built-in functionality. The idea is to organise our keys in an efficient way. Using this method, we can have nested key maps as well, meaning that the prefix key can have access to the contents of another map which holds more key bindings. The video also shows us how to describe the keymaps with [[https://github.com/justbur/emacs-which-key][which-key]].
 

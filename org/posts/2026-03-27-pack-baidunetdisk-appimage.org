@@ -47,4 +47,4 @@ cd ../
 ARCH=x86_64 ./appimagetool -n --verbose ./$APP.AppDir ../$APP-$VER-x86_64.AppImage
 #+end_src
 
-整个打包过程脚本，我放在了 [[https://github.com/xuchengpeng/baidunetdisk-appimage][baidunetdisk-appimage]] 仓库，使用了 Github Actions 自动打包并发布了版本。
+整个打包过程脚本，我放在了 [[https://github.com/xucp/baidunetdisk-appimage][baidunetdisk-appimage]] 仓库，使用了 Github Actions 自动打包并发布了版本。

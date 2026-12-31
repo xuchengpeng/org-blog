@@ -209,4 +209,4 @@ RSS 2.0 胜在简单直观、历史兼容性最好，但规范本身不够严谨
 
 * Footnotes
 
-[fn:preparation-function] 代码见 [[https://github.com/xuchengpeng/org-blog/blob/main/publish.el][publish.el]] 文件的 ~+org-blog-pages-prepare~ 函数，当前搜索索引、文章列表、Tags 页面都是在这里生成的。
+[fn:preparation-function] 代码见 [[https://github.com/xucp/org-blog/blob/main/publish.el][publish.el]] 文件的 ~+org-blog-pages-prepare~ 函数，当前搜索索引、文章列表、Tags 页面都是在这里生成的。

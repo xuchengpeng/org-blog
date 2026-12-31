@@ -12,7 +12,7 @@ Tokyo Night theme was firstly published as a plugin for Visual Studio Code, now 
 
 Rawley make a [[https://github.com/rawleyfowler/tokyo-theme.el][tokyo-theme.el]] for GNU Emacs, but it is unmaintained and has not support any popular packages for GNU Emacs we often use.
 
-So I want to make it for myself, [[https://github.com/xuchengpeng/tokyonight-themes][here it is]]. The themes are now built as derivatives of [[https://github.com/protesilaos/modus-themes][modus-themes]] (5.0 or newer), and the color palettes were taken from [[https://github.com/folke/tokyonight.nvim][tokyonight.nvim]]. Modus themes provide broad support for packages such as Corfu, vertico, orderless, dired, diff-hl, hl-todo, multiple-cursors, symbol-overlay and vundo, so the TokyoNight themes inherit that coverage.
+So I want to make it for myself, [[https://github.com/xucp/tokyonight-themes][here it is]]. The themes are now built as derivatives of [[https://github.com/protesilaos/modus-themes][modus-themes]] (5.0 or newer), and the color palettes were taken from [[https://github.com/folke/tokyonight.nvim][tokyonight.nvim]]. Modus themes provide broad support for packages such as Corfu, vertico, orderless, dired, diff-hl, hl-todo, multiple-cursors, symbol-overlay and vundo, so the TokyoNight themes inherit that coverage.
 
 The package has four palettes, same as tokyonight.nvim: ~tokyonight-day~, ~tokyonight-moon~, ~tokyonight-night~ and ~tokyonight-storm~.
 
@@ -20,7 +20,7 @@ Install with ~use-package~ and ~:vc~:
 
 #+begin_src emacs-lisp
 (use-package tokyonight-themes
-  :vc (:url "https://github.com/xuchengpeng/tokyonight-themes")
+  :vc (:url "https://github.com/xucp/tokyonight-themes")
   :config
   (setq modus-themes-to-toggle '(tokyonight-day tokyonight-moon))
   (tokyonight-themes-take-over-modus-themes-mode 1)
@@ -33,7 +33,7 @@ With ~tokyonight-themes-take-over-modus-themes-mode~ enabled, Modus commands onl
 Or install manually from source:
 
 #+begin_src bash
-git clone https://github.com/xuchengpeng/tokyonight-themes.git ~/.emacs.d/tokyonight-themes
+git clone https://github.com/xucp/tokyonight-themes.git ~/.emacs.d/tokyonight-themes
 #+end_src
 
 #+begin_src emacs-lisp
@@ -77,8 +77,8 @@ See ~modus-themes-common-palette-overrides~ for the available mappings and their
 
 Finally, besides ~tokyonight-themes~, I also adapted a few more themes in the same Modus derivative style:
 
-- [[https://github.com/xuchengpeng/catppuccin-themes][catppuccin-themes]]: Catppuccin Latte, Frappé, Macchiato and Mocha palettes, with palette overrides, take-over mode and convenience commands.
-- [[https://github.com/xuchengpeng/gruvbox-themes][gruvbox-themes]]: both Gruvbox and Gruvbox Material palettes, covering dark/light and hard/medium/soft contrast variants (12 themes in total), with palette overrides, take-over mode and convenience commands.
-- [[https://github.com/xuchengpeng/nord-theme][nord-theme]]: a Nord theme using the official Nord colors and semantic roles, also built as a Modus derivative with palette overrides.
+- [[https://github.com/xucp/catppuccin-themes][catppuccin-themes]]: Catppuccin Latte, Frappé, Macchiato and Mocha palettes, with palette overrides, take-over mode and convenience commands.
+- [[https://github.com/xucp/gruvbox-themes][gruvbox-themes]]: both Gruvbox and Gruvbox Material palettes, covering dark/light and hard/medium/soft contrast variants (12 themes in total), with palette overrides, take-over mode and convenience commands.
+- [[https://github.com/xucp/nord-theme][nord-theme]]: a Nord theme using the official Nord colors and semantic roles, also built as a Modus derivative with palette overrides.
 
 They all follow the same Modus-based approach, so switching between them and using the common palette override mechanism should feel consistent.
