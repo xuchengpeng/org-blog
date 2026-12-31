@@ -1,0 +1,48 @@
+org/posts/2026-11-19-rss-and-atom-feed.org
+  s_f7899bef8ab5c8::t_0b66b54f689f7c 212
+org/posts/2026-12-30-emacs-nord-theme.org
+  s_f7899bef8ab5c8::t_0b66b54f689f7c 10,80,122,125,129
+org/posts/2019-12-01-org-publish-html.org
+  s_f7899bef8ab5c8::t_0b66b54f689f7c 98,117
+org/posts/2024-02-02-emacs-new-keymap-functions.org
+  s_f7899bef8ab5c8::t_0b66b54f689f7c 25
+org/posts/2026-12-30-emacs-catppuccin-themes.org
+  s_f7899bef8ab5c8::t_0b66b54f689f7c 10,65,114,117,121
+org/projects/index.org
+  s_f7899bef8ab5c8::t_0b66b54f689f7c 7-28
+org/posts/2026-12-24-emacs-31-2-rc2-is-available.org
+  s_f7899bef8ab5c8::t_0b66b54f689f7c 7
+org/posts/2026-12-30-emacs-gruvbox-themes.org
+  s_f7899bef8ab5c8::t_0b66b54f689f7c 10,71,127,130,133
+org/posts/2024-04-01-build-emacs-on-windows.org
+  s_f7899bef8ab5c8::t_0b66b54f689f7c 8
+org/posts/2024-02-01-emacs-tokyonight-themes.org
+  s_f7899bef8ab5c8::t_0b66b54f689f7c 15,23,36,80-82
+org/posts/2026-03-27-pack-baidunetdisk-appimage.org
+  s_f7899bef8ab5c8::t_0b66b54f689f7c 50
+org/posts/2026-10-09-org-babel-mermaid.org
+  s_f7899bef8ab5c8::t_0b66b54f689f7c 13
+.github/workflows/main.yml
+  h_76dde7977e1f21 50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "11.20.1",
+  "base_commit_sha": "8ea7607a9e3c591b4cf6c0ba31dc901a127fb68e",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_f7899bef8ab5c8": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d5556ba6effea9XQu36Jkh7AOV",
+        "model": "DeepSeek-V4.1-Flash"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}
